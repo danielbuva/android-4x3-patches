@@ -1,0 +1,11 @@
+Game detected: Hyper Light Drifter
+Package: com.abylight.HyperLightDrifter
+Version: 1.1.99 (1001099)
+
+✓ Required 4:3 patch targets found
+✓ Applied 4:3 modifications
+✓ Rebuilt and verified APK
+✓ Signed APK
+
+Output:
+work/hyper-light-drifter/final-4x3-candidate.apk

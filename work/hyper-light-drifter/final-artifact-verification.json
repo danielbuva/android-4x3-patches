@@ -1,0 +1,12 @@
+{
+  "original": {
+    "sha256": "52ad03a4d6fddba5c4312aad25acbb3f3d72debe3c1b34eb2981b364f465370c",
+    "unchanged_assets": 1655,
+    "size": 504119290
+  },
+  "4x3": {
+    "sha256": "4f58803b43c80cf48ba7ae3b044b04dc9d5681fa8caa8f9a5e40004ceb232dbf",
+    "unchanged_assets": 1655,
+    "size": 504119290
+  }
+}

@@ -1,0 +1,27 @@
+Makefile:398: ghi_opt/depend: No such file or directory
+mkdir -p ghi_opt
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+mkdir -p ghi_opt
+clang++: warning: treating 'c-header' input as 'c++-header' when in C++ mode, this behavior is deprecated [-Wdeprecated]
+clang++: warning: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json: 'linker' input unused [-Wunused-command-line-argument]
+make: *** [ghi_opt/depend] Terminated: 15

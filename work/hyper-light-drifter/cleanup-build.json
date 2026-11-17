@@ -1,0 +1,75 @@
+{
+  "changes": [
+    {
+      "detail": "remove stale v1 APK signature entry",
+      "entry": "META-INF/CERT.RSA",
+      "kind": "strip-signature",
+      "offset": null
+    },
+    {
+      "detail": "remove stale v1 APK signature entry",
+      "entry": "META-INF/CERT.SF",
+      "kind": "strip-signature",
+      "offset": null
+    },
+    {
+      "detail": "remove stale v1 APK signature entry",
+      "entry": "META-INF/MANIFEST.MF",
+      "kind": "strip-signature",
+      "offset": null
+    },
+    {
+      "detail": "replace vPoUAvVoP(Landroid/content/Context;)V with a no-op",
+      "entry": "lib/arm64-v8a/libstub.so",
+      "kind": "native-overlay-method",
+      "offset": 584236
+    },
+    {
+      "detail": "replace krjUyALI(Landroid/app/Activity;)V with a no-op",
+      "entry": "lib/arm64-v8a/libstub.so",
+      "kind": "native-overlay-method",
+      "offset": 579672
+    },
+    {
+      "detail": "replace vPoUAvVoP(Landroid/content/Context;)V with a no-op",
+      "entry": "lib/armeabi-v7a/libstub.so",
+      "kind": "native-overlay-method",
+      "offset": 477868
+    },
+    {
+      "detail": "replace krjUyALI(Landroid/app/Activity;)V with a no-op",
+      "entry": "lib/armeabi-v7a/libstub.so",
+      "kind": "native-overlay-method",
+      "offset": 474540
+    },
+    {
+      "detail": "remove known APKVision-only font asset",
+      "entry": "assets/AVConfig.json",
+      "kind": "remove-branding-asset",
+      "offset": null
+    }
+  ],
+  "detected": true,
+  "detection_reasons": [
+    "branding asset assets/avconfig.json",
+    "APKVision classes in classes.dex",
+    "APKVision marker in lib/arm64-v8a/libstub.so",
+    "APKVision marker in lib/armeabi-v7a/libstub.so"
+  ],
+  "dry_run": false,
+  "input": "work/hyper-light-drifter/source.apk",
+  "output": "work/hyper-light-drifter/original-unsigned.apk",
+  "removed_entries": [
+    "META-INF/CERT.RSA",
+    "META-INF/CERT.SF",
+    "META-INF/MANIFEST.MF",
+    "assets/AVConfig.json"
+  ],
+  "renamed_entries": {},
+  "replacement_files": {},
+  "runtime_patches": 4,
+  "runtime_targets": 4,
+  "signature_entries_stripped": 3,
+  "warnings": [],
+  "wrote_output": true
+}
