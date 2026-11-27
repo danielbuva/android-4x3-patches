@@ -3,7 +3,8 @@
 - Android **1.1.99 (1001099)**, package `com.abylight.HyperLightDrifter`.
 - **ARM64 Android devices only.** The ARMv7 runtime is not patched or supported.
 - Target: **1280×960, 4:3**.
-- Status: verified; tested on a physical 4:3 device.
+- Status: **experimental**. The 4:3 camera is tested and works on a physical
+  device, but some scenes are incomplete (see Known unfinished work).
 
 ## Changes
 
@@ -49,8 +50,8 @@ this patch.
 Follow the repository [setup guide](../../PATCHING_GUIDE.md), then:
 
 ```sh
-./patch.sh --check "/path/to/Hyper-Light-Drifter.apk"
-./patch.sh --output "output/Hyper-Light-Drifter-v1.1.99-4x3.apk" "/path/to/Hyper-Light-Drifter.apk"
+./patch.sh --allow-experimental --check "/path/to/Hyper-Light-Drifter.apk"
+./patch.sh --allow-experimental --output "output/Hyper-Light-Drifter-v1.1.99-4x3.apk" "/path/to/Hyper-Light-Drifter.apk"
 ```
 
 ## Build on Windows
@@ -58,8 +59,8 @@ Follow the repository [setup guide](../../PATCHING_GUIDE.md), then:
 After installing the same prerequisites, in PowerShell:
 
 ```powershell
-.\patch.ps1 --check "C:\Games\Hyper-Light-Drifter.apk"
-.\patch.ps1 --output "output\Hyper-Light-Drifter-v1.1.99-4x3.apk" "C:\Games\Hyper-Light-Drifter.apk"
+.\patch.ps1 --allow-experimental --check "C:\Games\Hyper-Light-Drifter.apk"
+.\patch.ps1 --allow-experimental --output "output\Hyper-Light-Drifter-v1.1.99-4x3.apk" "C:\Games\Hyper-Light-Drifter.apk"
 ```
 
 `patch.bat` accepts the same arguments. No native compiler or game-asset editor is
@@ -91,7 +92,7 @@ The exact native library and game-data hashes are recorded in
 [fingerprints.json](fingerprints.json). The whole-APK hash identifies the audited
 source; matching native/data contents can also accept differently signed or
 repackaged copies. Unknown native libraries, changed game data and mixed patch
-revisions are refused.
+revisions are refused. `--allow-experimental` does not bypass these checks.
 Completed outputs are recognized without adding another payload. The
 original-aspect output can be upgraded to 4:3; conversion back requires the
 original source.

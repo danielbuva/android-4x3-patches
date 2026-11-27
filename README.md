@@ -1,6 +1,6 @@
 # Android 4:3 Patches
 
-Reproducible, target-verified patches that adapt 23 Android game ports to a 4:3 display without stretching, squashing, or simply cropping a widescreen frame. Where the game permits it, the patches preserve horizontal coverage and reveal additional vertical game area, then adjust UI placement for the taller view.
+Reproducible, target-verified patches that adapt 22 Android game ports to a 4:3 display without stretching, squashing, or simply cropping a widescreen frame. Where the game permits it, the patches preserve horizontal coverage and reveal additional vertical game area, then adjust UI placement for the taller view.
 
 > New here? Start with the [step-by-step APK patching guide](PATCHING_GUIDE.md).
 > Maintainers and contributors can also read the [verification record](VERIFICATION.md)
@@ -26,7 +26,7 @@ Reproducible, target-verified patches that adapt 23 Android game ports to a 4:3 
 | Hollow Knight: Silksong | `com.game.silksong` | Camera minimum lowered to 4:3 | Adaptive menu/loading placement | 1.2.0 (8) | Target-detected |
 | Hotline Miami | `com.devolverdigital.hotlinemiami` | True 4:3 rooms and cameras | Mobile UI and full-height lighting surfaces | 1.0.180 (1000180) | Target-detected; UndertaleModTool required |
 | Huntdown | `com.coffeestain.huntdown` | native 320×240 view on a 640×480 surface | Proportional intro-video crop; optional source cleanup | 0.1 (200040) | Guarded arm64 rendering targets; tested on device |
-| Hyper Light Drifter | `com.abylight.HyperLightDrifter` | 480×360 gameplay with added vertical view | Centered menus/dialogs, proportional title extensions, saved controller options, shorter startup waits | 1.1.99 (1001099), ARM64 | Exact native/data fingerprints; [verification and limitations](games/hyper-light-drifter/README.md) |
+| Hyper Light Drifter | `com.abylight.HyperLightDrifter` | **Experimental:** 480×360 gameplay with added vertical view | Centered menus/dialogs, proportional title extensions, saved controller options, shorter startup waits | 1.1.99 (1001099), ARM64 | Exact native/data fingerprints; camera tested on device; some scenes incomplete ([limitations](games/hyper-light-drifter/README.md)); requires `--allow-experimental` |
 | Mega Man X Regenesis | `com.example.megamanxregenesis` | 384×288 Vert+ view preserving horizontal coverage and original camera tracking | Proportional HUD, pause panel, title choices, and settings labels | 1.00.82 (manifest 1.0.0 / 1) | Semantic Godot targets; GDRE Tools 2.6.4+ required; tested on device |
 | Rogue Legacy | `com.roguelegacy.port` | expanded 1320×990 gameplay and touch space | Centered/animated options, full-height map/stable right-aligned proportional gate/pause dimmer, bottom-docked projectile marker and top-anchored death spotlights, and unobstructed map/legacy pages | 1.4.1-r2 (1) | Semantic managed-code target detection; tested on device |
 | Sea of Stars | `com.playdigious.seaofstars` | 640×480 renderer with added vertical world view | Edge-to-edge 4:3 UI | 3.0.60158 (60158) | Target-detected |
@@ -40,7 +40,7 @@ Reproducible, target-verified patches that adapt 23 Android game ports to a 4:3 
 
 “Personally tested build” records the APK revision used during development. It is not an exact-version requirement: compatibility is decided from the package and required patch targets.
 
-Every patch except Baba Is You has been tested on a physical 4:3 device. Baba Is You is the one incomplete patch, so it alone requires `--allow-experimental`. That flag acknowledges its documented limitation; it does not weaken target validation or force an unsupported APK to patch.
+Every verified patch has been tested on a physical 4:3 device. Two patches are experimental and require `--allow-experimental`: Hyper Light Drifter, whose camera works but some scenes are incomplete, and Baba Is You, an incomplete attempt. The flag acknowledges their documented limitations; it does not weaken target validation or force an unsupported APK to patch.
 
 ### Games already supporting 4:3
 
@@ -130,6 +130,7 @@ The default output is `output/<Game>-4x3.apk`. Input files are never overwritten
 ./patch.sh "/path/to/Dusklight.apk"
 ./patch.sh "/path/to/Grimvalor-v1.2.13.apk"
 ./patch.sh "/path/to/Huntdown-v0.1-b200040.apk"
+./patch.sh --allow-experimental "/path/to/Hyper-Light-Drifter.apk"
 ./patch.sh "/path/to/Rogue-Legacy.apk"
 ./patch.sh "/path/to/Skate3-mobile.apk"
 ./patch.sh "/path/to/STALKER-Call-of-Pripyat.apk"

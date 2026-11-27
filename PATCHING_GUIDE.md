@@ -4,7 +4,7 @@ This guide turns a game APK you already own into a separately signed 4:3 APK. It
 
 ## Before you begin
 
-1. Confirm that your game appears in the [supported-patches table](README.md#supported-patches). Only Baba Is You, the one incomplete patch, requires `--allow-experimental`; the flag acknowledges its documented limitation without bypassing compatibility checks.
+1. Confirm that your game appears in the [supported-patches table](README.md#supported-patches). Only the two patches labeled **Experimental**, Hyper Light Drifter and Baba Is You, require `--allow-experimental`; the flag acknowledges their documented limitations without bypassing compatibility checks.
 2. Keep a copy of your original APK somewhere safe. This project does not provide game APKs.
 3. Back up any important saves before installing a patched build. A patched APK is signed with your own local key, so Android may require you to uninstall a differently signed existing installation. Uninstalling can erase private app data.
 
@@ -157,7 +157,7 @@ open and allow several gigabytes of temporary free space. The patcher detects
 that port automatically; you use the same command as for the earlier IL2CPP
 port.
 
-For Baba Is You, the one game labeled **Experimental**, add the acknowledgement flag before the input path:
+For Hyper Light Drifter or Baba Is You, the two games labeled **Experimental**, add the acknowledgement flag before the input path:
 
 ```sh
 ./patch.sh --allow-experimental "/path/to/Your Game.apk"
@@ -175,7 +175,7 @@ In Windows Command Prompt, use:
 patch.bat --allow-experimental "C:\path\to\Your Game.apk"
 ```
 
-The flag acknowledges Baba Is You's known right-edge cropping defect.
+The flag acknowledges Hyper Light Drifter's incomplete scenes and Baba Is You's known right-edge cropping defect.
 
 To choose an output location yourself, add `--output` before the APK path:
 

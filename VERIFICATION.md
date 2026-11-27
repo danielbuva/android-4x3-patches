@@ -34,9 +34,10 @@ stored in this record.
 | Skate 3 Mobile | Verified | Buku313 2.1.0 (20100), ARM64: clean-to-patched signed reproduction; 24 native/DEX targets; actual ARM64 camera/culling/HUD/hook checks; user accepted the 16:9/4:3 gameplay comparison and raised name-entry dialog. Adopted APK/private/shared storage and one installed package verified. |
 
 The maintainer has tested every verified patch above on a physical 4:3
-device. Baba Is You is the one incomplete patch and the only module that
-requires `--allow-experimental`; that flag acknowledges its documented
-limitation and does not weaken structural compatibility checks. The
+device. Hyper Light Drifter (camera works, some scenes incomplete) and Baba Is
+You (incomplete attempt) are the only experimental modules and the only ones
+that require `--allow-experimental`; that flag acknowledges their documented
+limitations and does not weaken structural compatibility checks. The
 supported-games table in [README.md](README.md#supported-patches) is the
 authoritative status list.
 
