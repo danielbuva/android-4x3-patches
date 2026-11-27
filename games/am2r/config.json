@@ -7,8 +7,8 @@
     "com.lojical.AM2R"
   ],
   "engine": "GameMaker Studio YYC",
-  "status": "experimental",
-  "experimental": true,
+  "status": "verified",
+  "experimental": false,
   "output_name": "AM2R-v1-5-2-4x3.apk",
   "required_entries": [
     "assets/splash.png"

@@ -5,7 +5,7 @@
     "com.example.megamanxregenesis"
   ],
   "engine": "Godot 4 GDScript",
-  "status": "experimental",
+  "status": "verified",
   "output_name": "Mega Man X Regenesis-4x3.apk",
   "tested_versions": [
     "1.00.82 (Android manifest 1.0.0, code 1)"

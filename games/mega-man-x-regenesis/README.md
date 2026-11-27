@@ -1,6 +1,6 @@
 # Mega Man X Regenesis
 
-Experimental patch for developer build **1.00.82** (Android manifest version
+Verified patch for developer build **1.00.82** (Android manifest version
 `1.0.0`, version code `1`, package `com.example.megamanxregenesis`). Supply your
 own APK. No extracted game source, artwork, APK, or signing material is included.
 
@@ -48,8 +48,8 @@ and set `GDRE_TOOLS` to its executable. On macOS, this is the executable inside
 
 ```sh
 export GDRE_TOOLS="/path/to/Godot RE Tools.app/Contents/MacOS/Godot RE Tools"
-./patch.sh --allow-experimental --check "/path/to/developer.apk"
-./patch.sh --allow-experimental "/path/to/developer.apk" \
+./patch.sh --check "/path/to/developer.apk"
+./patch.sh "/path/to/developer.apk" \
   --output "/path/to/Mega Man X Regenesis-4x3.apk"
 ```
 
@@ -60,8 +60,8 @@ variable at the executable supplied in that archive (prefer its console build):
 
 ```powershell
 $env:GDRE_TOOLS = "C:\Tools\GDRE\gdre_tools.exe"
-.\patch.ps1 --allow-experimental --check "C:\APKs\developer.apk"
-.\patch.ps1 --allow-experimental "C:\APKs\developer.apk" `
+.\patch.ps1 --check "C:\APKs\developer.apk"
+.\patch.ps1 "C:\APKs\developer.apk" `
   --output "C:\APKs\Mega Man X Regenesis-4x3.apk"
 ```
 
@@ -69,8 +69,8 @@ $env:GDRE_TOOLS = "C:\Tools\GDRE\gdre_tools.exe"
 
 ```bat
 set "GDRE_TOOLS=C:\Tools\GDRE\gdre_tools.exe"
-patch.bat --allow-experimental --check "C:\APKs\developer.apk"
-patch.bat --allow-experimental "C:\APKs\developer.apk" --output "C:\APKs\Mega Man X Regenesis-4x3.apk"
+patch.bat --check "C:\APKs\developer.apk"
+patch.bat "C:\APKs\developer.apk" --output "C:\APKs\Mega Man X Regenesis-4x3.apk"
 ```
 
 Replace the example executable filename if the release uses a different name.

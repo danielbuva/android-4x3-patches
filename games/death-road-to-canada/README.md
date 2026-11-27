@@ -4,7 +4,7 @@
 - Engine: Deathforth / SDL2
 - Tested build: `1.8.2` (version code `57`)
 - Tested architectures: ARM64 and ARMv7
-- Status: experimental; visual review pending
+- Status: verified; tested on a physical 4:3 device
 
 This module changes the game's logical render size from 480x320 to 480x360.
 The same taller 4:3 coordinate space is used by the intro, menus, gameplay,
@@ -29,10 +29,10 @@ silent no-op when no recognized addition is present.
 
 ## Usage
 
-This patch is experimental and must be enabled explicitly:
+Patch it with:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/death-road-to-canada.apk"
+./patch.sh "/path/to/death-road-to-canada.apk"
 ```
 
 The default output is `output/Death-Road-to-Canada-4x3.apk`. Use `--check`
@@ -71,10 +71,8 @@ ARM64 and ARMv7 operation, already-patched inputs, unknown-ABI rejection,
 semantic DEX method matching, and deterministic aspect-preserving splash
 conversion.
 
-The 4:3 result is structurally verified against the tested build, but its
-intro, menu, gameplay, camera, and touch presentation has not yet completed a
-visual review on the target device. Keep `--allow-experimental` enabled only
-if you accept that testing status.
+The 4:3 result is structurally verified against the tested build and has
+been tested on the physical 4:3 test device.
 
 ## Known limitations
 

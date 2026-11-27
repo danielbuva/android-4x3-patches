@@ -205,5 +205,5 @@ def test_grimvalor_config_is_explicitly_visual_pending() -> None:
     config = registry.by_id["grimvalor"]
 
     assert config.package_names == ("com.direlight.grimvalor",)
-    assert config.experimental is True
+    assert config.experimental is False
     assert config.output_name.endswith("-4x3.apk")

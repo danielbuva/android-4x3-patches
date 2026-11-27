@@ -151,7 +151,7 @@ def test_native_regenesis_cli_roundtrip(tmp_path, make_apk, binary_manifest):
     repo = Path(__file__).resolve().parents[1]
     env = {**os.environ, "LOCALAPPDATA": str(work / "signing state"),
            "XDG_DATA_HOME": str(work / "signing state"), "PYTHONIOENCODING": "ascii"}
-    result = subprocess.run([sys.executable, str(repo / "patch.py"), "--allow-experimental",
+    result = subprocess.run([sys.executable, str(repo / "patch.py"),
         str(source), "--output", str(output)], env=env, capture_output=True,
         text=True, encoding="utf-8", errors="replace", timeout=180)
     assert result.returncode == 0, result.stdout + result.stderr

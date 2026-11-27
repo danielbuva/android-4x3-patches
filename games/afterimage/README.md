@@ -3,7 +3,7 @@
 - Package: `com.aurogon.Afterimage`
 - Audited Android build: **1.0.4 (50), ARM64, Unreal Engine 4.27.2**
 - Target: **1280×960 (4:3)**
-- Status: **experimental**, pending the owner's broader manual verification
+- Status: verified; tested on a physical 4:3 device
 
 The gameplay camera now uses the full viewport. The camera's location, rotation,
 field of view, orthographic width, clipping planes, and game assets are retained.
@@ -22,8 +22,8 @@ the game window; focus, controller navigation, and touch coordinates are retaine
 Follow the repository's [setup guide](../../PATCHING_GUIDE.md), then run:
 
 ```sh
-./patch.sh --allow-experimental --check "/path/to/Afterimage.apk"
-./patch.sh --allow-experimental --output "output/Afterimage-v1.0.4-4x3.apk" "/path/to/Afterimage.apk"
+./patch.sh --check "/path/to/Afterimage.apk"
+./patch.sh --output "output/Afterimage-v1.0.4-4x3.apk" "/path/to/Afterimage.apk"
 ```
 
 ## Build on Windows
@@ -31,8 +31,8 @@ Follow the repository's [setup guide](../../PATCHING_GUIDE.md), then run:
 After installing the same prerequisites, in PowerShell:
 
 ```powershell
-.\patch.ps1 --allow-experimental --check "C:\Games\Afterimage.apk"
-.\patch.ps1 --allow-experimental --output "output\Afterimage-v1.0.4-4x3.apk" "C:\Games\Afterimage.apk"
+.\patch.ps1 --check "C:\Games\Afterimage.apk"
+.\patch.ps1 --output "output\Afterimage-v1.0.4-4x3.apk" "C:\Games\Afterimage.apk"
 ```
 
 `patch.bat` accepts the same arguments in Command Prompt. No Unreal SDK,
@@ -88,7 +88,6 @@ resource table, requires its expected parent and definition, and inserts one
 boolean attribute. It updates the containing table sizes and subsequent entry
 offsets, preserves adjacent styles, and recognizes its completed state.
 Unfamiliar, ambiguous, sparse, or conflicting theme definitions are rejected.
-`--allow-experimental` acknowledges testing limits; it never bypasses these checks.
 
 ## Verification and limitations
 

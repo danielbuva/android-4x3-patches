@@ -420,8 +420,8 @@ def test_dusklight_duplicate_required_key_is_ambiguous() -> None:
     assert "duplicate required config keys" in detail
 
 
-def test_dusklight_registry_entry_is_visual_pending() -> None:
+def test_dusklight_registry_entry_is_verified() -> None:
     config = Registry(REPO_ROOT / "games").by_id["dusklight"]
     assert config.package_names == ("dev.twilitrealm.dusk",)
-    assert config.experimental
+    assert not config.experimental
     assert config.output_name == "Dusklight-v1.4.1-4x3.apk"

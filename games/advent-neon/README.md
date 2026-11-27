@@ -3,7 +3,7 @@
 - Package: `com.CryoGX.adventneonunofficialandroidportbyplayer1444`
 - Engine: GameMaker Studio 2 VM (Undertale bytecode 17)
 - Tested build: `1.0.0` (version code `1000000`)
-- Status: experimental; structural verification complete, visual verification pending
+- Status: verified; structurally verified and tested on a physical 4:3 device
 
 This patch converts the game's 1280x720 presentation to a centered 1280x960
 view. The horizontal span and scale are retained while 120 world pixels are
@@ -38,13 +38,13 @@ executable.
 Check the APK without creating an output:
 
 ```sh
-./patch.sh --check --allow-experimental "/path/to/Advent-Neon-v1.0.0.apk"
+./patch.sh --check "/path/to/Advent-Neon-v1.0.0.apk"
 ```
 
 Create, align, sign, and verify the patched APK:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/Advent-Neon-v1.0.0.apk"
+./patch.sh "/path/to/Advent-Neon-v1.0.0.apk"
 ```
 
 The default output name is `Advent-Neon-4x3.apk`. See the
@@ -81,8 +81,7 @@ back up any saves you care about first.
 The proprietary-free tests verify the project guards, original and patched
 room geometry, all named mutation postconditions, and patch-script hygiene.
 Development outputs have also passed structural patched-state recognition.
-Complete intro, menu, room, and gameplay inspection on a physical device is
-still pending, so `--allow-experimental` is required.
+Tested on the physical 4:3 test device.
 
 - Previously unauthored vertical world or background space may be exposed in
   individual rooms.

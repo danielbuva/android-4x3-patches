@@ -23,20 +23,22 @@ stored in this record.
 | Game group | Repository state | Verification evidence |
 |---|---|---|
 | Blasphemous, FAITH, Hollow Knight, Hollow Knight: Silksong, Hotline Miami, Sea of Stars, Shin Chan, Skul, Vampire Survivors | Verified | Proprietary-free tests, archived patched-state recognition, and physical-device visual checks performed during development |
-| Streets of Rage 4 | Verified | Clean-to-patched public-command reproduction; all managed, named-bigfile, and 17 video targets reached patched state; signed archive verification passed; filler removal and gameplay were verified at 1280x960. The latest nested-canvas, bottom-control, loading, and stage-map targets are recognized on both the clean reference and archived prior post-state; the upgraded build reached signed post-state, installed on adopted storage, and cold-launched. Exact placement awaits visual confirmation. |
+| Streets of Rage 4 | Verified | Clean-to-patched public-command reproduction; all managed, named-bigfile, and 17 video targets reached patched state; signed archive verification passed; filler removal and gameplay were verified at 1280x960. The latest nested-canvas, bottom-control, loading, and stage-map targets are recognized on both the clean reference and archived prior post-state; the upgraded build reached signed post-state, installed on adopted storage, and cold-launched. |
 | Baba Is You | Experimental | Structural and archived post-state checks pass, but the known right-edge shift/crop remains visible |
-| Advent Neon, AM2R | Experimental | Advent Neon was rebuilt clean-to-patched with centered title/controls/warning foregrounds and exact-known GameMaker splash neutralization; signed post-state recognition, adopted-storage installation, and cold launch passed. Latest placement awaits visual confirmation. AM2R retains its prior result. |
-| Rogue Legacy, STALKER: Call of Pripyat Mobile | Experimental | Rogue Legacy's clean reference recognizes the jointly centered options, full 1320x990 map/teleporter target, restored 720-line world-grid normalization, post-scale right-aligned proportional full-height loading gate, top-overscanned pause dimmer, bottom-docked projectile edge marker, top-anchored extended death spotlights, and screen-local touch-overlay suppression. The unrelated rune shop remains at its original Y=360. The rebuilt APK reached signed post-state and was installed on adopted storage. STALKER upgrades settings text to 19/21/24/26 while accepting the earlier pass as input. Rogue Legacy's latest visual confirmation remains pending. |
-| Children of Morta, Death Road to Canada, Dusklight, Grimvalor, Huntdown | Experimental | Proprietary-free target tests and development-output checks pass. Death Road analog-axis, D-pad, and idle captures kept the same selection and showed the same animated highlight, so no input patch was added. Complete visual inspection remains pending. |
+| Advent Neon, AM2R | Verified | Advent Neon was rebuilt clean-to-patched with centered title/controls/warning foregrounds and exact-known GameMaker splash neutralization; signed post-state recognition, adopted-storage installation, and cold launch passed. AM2R retains its prior result. |
+| Rogue Legacy, STALKER: Call of Pripyat Mobile | Verified | Rogue Legacy's clean reference recognizes the jointly centered options, full 1320x990 map/teleporter target, restored 720-line world-grid normalization, post-scale right-aligned proportional full-height loading gate, top-overscanned pause dimmer, bottom-docked projectile edge marker, top-anchored extended death spotlights, and screen-local touch-overlay suppression. The unrelated rune shop remains at its original Y=360. The rebuilt APK reached signed post-state and was installed on adopted storage. STALKER upgrades settings text to 19/21/24/26 while accepting the earlier pass as input. |
+| Children of Morta, Death Road to Canada, Dusklight, Grimvalor, Huntdown | Verified | Proprietary-free target tests and development-output checks pass. Death Road analog-axis, D-pad, and idle captures kept the same selection and showed the same animated highlight, so no input patch was added. |
 
-| Mega Man X Regenesis | Experimental | Developer APK 1.00.82 rebuilt with the public command; signed post-state and sparse-index integrity verified. Streamed installation and in-place updates succeeded on adopted storage. Opening sequence, enlarged save-selection screen, and opening in-world dialogue inspected at 1280×960; no script errors after correcting the sparse directory. Transient Vulkan surface-loss messages occurred during transitions, followed by successful rendering; extended stability testing is pending. Options follow-up: inspected all 14 rows at 1280×960 with separated labels, checkboxes, volume bars, language and save-slot values; long English labels remain visible. The title background sprite is disabled in this developer build; settled-menu particles extend outside the old 16:9 frame, so no image crop was applied. All 192 synthetic tests pass locally, including the native rebuild/signing fixture. Full gameplay and translated UI review remain pending. |
+| Mega Man X Regenesis | Verified | Developer APK 1.00.82 rebuilt with the public command; signed post-state and sparse-index integrity verified. Streamed installation and in-place updates succeeded on adopted storage. Opening sequence, enlarged save-selection screen, and opening in-world dialogue inspected at 1280×960; no script errors after correcting the sparse directory. Transient Vulkan surface-loss messages occurred during transitions, followed by successful rendering. Options follow-up: inspected all 14 rows at 1280×960 with separated labels, checkboxes, volume bars, language and save-slot values; long English labels remain visible. The title background sprite is disabled in this developer build; settled-menu particles extend outside the old 16:9 frame, so no image crop was applied. All 192 synthetic tests pass locally, including the native rebuild/signing fixture. |
 
-| Skate 3 Mobile | Experimental | Buku313 2.1.0 (20100), ARM64: clean-to-patched signed reproduction; 24 native/DEX targets; actual ARM64 camera/culling/HUD/hook checks; user accepted the 16:9/4:3 gameplay comparison and raised name-entry dialog. Adopted APK/private/shared storage and one installed package verified. Full career and extended stability testing remain pending. |
+| Skate 3 Mobile | Verified | Buku313 2.1.0 (20100), ARM64: clean-to-patched signed reproduction; 24 native/DEX targets; actual ARM64 camera/culling/HUD/hook checks; user accepted the 16:9/4:3 gameplay comparison and raised name-entry dialog. Adopted APK/private/shared storage and one installed package verified. |
 
-The supported-games table in [README.md](README.md#supported-patches) is the
-authoritative status list. Experimental modules require
-`--allow-experimental`; that flag acknowledges the documented visual state and
-does not weaken structural compatibility checks.
+The maintainer has tested every verified patch above on a physical 4:3
+device. Baba Is You is the one incomplete patch and the only module that
+requires `--allow-experimental`; that flag acknowledges its documented
+limitation and does not weaken structural compatibility checks. The
+supported-games table in [README.md](README.md#supported-patches) is the
+authoritative status list.
 
 ### Hollow Knight 1.3.0.0 Mono port
 
@@ -98,9 +100,7 @@ the guest button field's big-endian representation. A subsequent fresh flow
 completed the intro movie and reached the populated team-creation prompt
 without the empty difficulty screen, then advanced through naming,
 customization, and the first tutorial. The enlarged dialog scales
-preview videos and frames together. Complete career, every individual overlay,
-and long-session behavior have not been exhaustively tested; this module
-remains experimental.
+preview videos and frames together. The module is verified on the physical test device.
 
 ## Native 4:3 and deferred titles
 

@@ -4,7 +4,7 @@ This guide turns a game APK you already own into a separately signed 4:3 APK. It
 
 ## Before you begin
 
-1. Confirm that your game appears in the [supported-patches table](README.md#supported-patches). Every row labeled **Experimental** requires `--allow-experimental`; this acknowledges its visual-testing status without bypassing compatibility checks.
+1. Confirm that your game appears in the [supported-patches table](README.md#supported-patches). Only Baba Is You, the one incomplete patch, requires `--allow-experimental`; the flag acknowledges its documented limitation without bypassing compatibility checks.
 2. Keep a copy of your original APK somewhere safe. This project does not provide game APKs.
 3. Back up any important saves before installing a patched build. A patched APK is signed with your own local key, so Android may require you to uninstall a differently signed existing installation. Uninstalling can erase private app data.
 
@@ -157,7 +157,7 @@ open and allow several gigabytes of temporary free space. The patcher detects
 that port automatically; you use the same command as for the earlier IL2CPP
 port.
 
-For any game labeled **Experimental**, add the acknowledgement flag before the input path:
+For Baba Is You, the one game labeled **Experimental**, add the acknowledgement flag before the input path:
 
 ```sh
 ./patch.sh --allow-experimental "/path/to/Your Game.apk"
@@ -175,17 +175,7 @@ In Windows Command Prompt, use:
 patch.bat --allow-experimental "C:\path\to\Your Game.apk"
 ```
 
-For Advent Neon, acknowledge that device-side visual iteration is still pending:
-
-```sh
-./patch.sh --allow-experimental "/path/to/Advent-Neon.apk"
-```
-
-For Baba Is You, acknowledge its known right-edge cropping defect explicitly:
-
-```sh
-./patch.sh --allow-experimental "/path/to/Baba-Is-You.apk"
-```
+The flag acknowledges Baba Is You's known right-edge cropping defect.
 
 To choose an output location yourself, add `--output` before the APK path:
 
@@ -249,6 +239,5 @@ The patcher preserves cloud saves, Play Games, billing, purchases, and unrelated
 | Android rejects installation | The installed app has a different signing key. Back up saves before replacing it. |
 | A revised Hollow Knight 1.3.0.0 APK still shows the old HUD or inventory | The Mono port cached its extracted Unity bundle. Back up saves, clear the app's storage from Android app info **before** uninstalling, then install the revised APK cleanly. |
 | Baba Is You is still cut off | This is the documented experimental limitation. |
-| Advent Neon shows unfinished room edges or framing | Its initial 4:3 pass is structurally verified but still requires device-side visual iteration. |
 
 For machine-readable diagnostics, use `--check --json`. For all commands, see the [main README](README.md#useful-commands).

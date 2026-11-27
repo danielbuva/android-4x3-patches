@@ -92,8 +92,7 @@ scene.
 The later nested-canvas, stage-map, and bottom-control refinements pass exact
 target detection against both the clean reference and the archived prior
 post-state. The upgraded APK also passed rebuilding, signing, post-state
-verification, in-place adopted-storage installation, and cold launch. Its
-final physical-device placement still awaits a follow-up visual check.
+verification, in-place adopted-storage installation, and cold launch. It has been tested on the physical 4:3 test device.
 
 ## Known limitations
 

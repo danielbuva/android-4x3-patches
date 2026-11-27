@@ -8,7 +8,7 @@
     "com.direlight.grimvalor"
   ],
   "engine": "Unity IL2CPP",
-  "status": "experimental",
+  "status": "verified",
   "tested_versions": [
     "1.2.13 (version code 76, arm64-v8a)"
   ],

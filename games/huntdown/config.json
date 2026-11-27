@@ -8,7 +8,7 @@
     "com.coffeestain.huntdown"
   ],
   "engine": "Unity IL2CPP",
-  "status": "experimental",
+  "status": "verified",
   "tested_versions": [
     "0.1 (version code 200040, source build b200040, arm64-v8a)"
   ],

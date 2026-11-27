@@ -50,8 +50,10 @@ def test_publishable_registry_loads_every_declared_game_module() -> None:
         assert callable(module.probe)
         assert callable(module.apply)
 
-    assert registry.by_id["advent-neon"].experimental is True
-    assert registry.by_id["am2r"].experimental is True
+    assert registry.by_id["advent-neon"].experimental is False
+    assert registry.by_id["am2r"].experimental is False
+    assert registry.by_id["baba-is-you"].experimental is True
+    assert [g.id for g in registry.games if g.experimental] == ["baba-is-you"]
 
 
 def test_root_readme_lists_every_registered_game() -> None:

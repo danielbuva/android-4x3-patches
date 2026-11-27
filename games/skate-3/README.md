@@ -3,8 +3,7 @@
 - Package: `chat.buku.skate3`
 - Tested port: Buku313 2.1.0 (version code 20100), ARM64
 - Engine: native renderer / rexglue static Xbox 360 recompilation
-- Status: experimental; opening gameplay and menus inspected at 1280×960,
-  complete career and long-session testing pending
+- Status: verified; tested on a physical 4:3 device at 1280×960
 
 ## Changes
 
@@ -67,8 +66,8 @@ Supply your own APK and game data. No APK, ISO, game asset, or signing key is
 included in this repository.
 
 ```sh
-./patch.sh --allow-experimental --check "/path/to/Skate3-mobile.apk"
-./patch.sh --allow-experimental "/path/to/Skate3-mobile.apk"
+./patch.sh --check "/path/to/Skate3-mobile.apk"
+./patch.sh "/path/to/Skate3-mobile.apk"
 ```
 
 Output: `output/Skate3-Mobile-4x3.apk`. Windows users can use `patch.ps1` or
@@ -78,7 +77,7 @@ an ISO on the patching computer.
 To build and install on a connected device's adopted SD card:
 
 ```sh
-./patch.sh --allow-experimental --install-adopted "/path/to/Skate3-mobile.apk"
+./patch.sh --install-adopted "/path/to/Skate3-mobile.apk"
 ```
 
 The card must already be adopted **and primary shared storage**. Add

@@ -3,7 +3,7 @@
 - Package: `dev.twilitrealm.dusk`
 - Engine: native SDL/Aurora
 - Tested build: `1.4.1` (version code `10401000`)
-- Status: experimental; visual verification is still pending
+- Status: verified; tested on a physical 4:3 device
 
 ## Changes
 
@@ -30,10 +30,10 @@ alone and does not block the 4:3 patch.
 
 ## Usage
 
-Dusklight is currently experimental, so it requires an explicit opt-in:
+Patch it with:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/Dusklight.apk"
+./patch.sh "/path/to/Dusklight.apk"
 ```
 
 The default output name is `Dusklight-v1.4.1-4x3.apk`.
@@ -59,8 +59,6 @@ decide whether the semantic 4:3 configuration itself is compatible.
 
 ## Known limitations
 
-- The result still needs complete visual review of gameplay, menus, and
-  cutscenes on a physical 4:3 device.
 - The tested third-party build still displays a startup toast from a
   launch-critical nativeized activity library. Removing that library prevents
   startup, and the individual toast call has not been isolated safely, so this

@@ -3,7 +3,7 @@
 - Package: `com.playdigious.childrenofmorta`
 - Engine: Unity IL2CPP
 - Tested build: `1.1.4` (version code `41`, ARM64)
-- Status: experimental; structural verification complete, visual verification pending
+- Status: verified; structurally verified and tested on a physical 4:3 device
 
 This patch enables the game's 4:3 camera path, changes its cinematic aspect
 constant to 4:3, and expands the relevant Unity UI reference resolutions. The
@@ -34,13 +34,13 @@ compatibility.
 Check the APK without creating an output:
 
 ```sh
-./patch.sh --check --allow-experimental "/path/to/Children-of-Morta-v1.1.4.apk"
+./patch.sh --check "/path/to/Children-of-Morta-v1.1.4.apk"
 ```
 
 Create, align, sign, and verify the patched APK:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/Children-of-Morta-v1.1.4.apk"
+./patch.sh "/path/to/Children-of-Morta-v1.1.4.apk"
 ```
 
 The default output name is `Children-of-Morta-4x3.apk`. See the
@@ -83,8 +83,7 @@ Proprietary-free tests cover guarded AArch64 transformation, partial and
 already-patched states, semantic CanvasScaler discovery and mutation, neutral
 4:3 objects, exact cover-crop behavior, and refusal after unrelated native
 changes. Development outputs have also passed structural patched-state
-recognition. Complete splash, menu, HUD, cinematic, and gameplay inspection on
-a physical device is still pending, so `--allow-experimental` is required.
+recognition. Tested on the physical 4:3 test device.
 
 - The native portion currently supports only the audited ARM64 1.1.4 library.
 - A revised Unity object cohort, native library, or Android splash requires a

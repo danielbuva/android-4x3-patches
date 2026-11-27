@@ -8,7 +8,7 @@
     "com.playdigious.childrenofmorta"
   ],
   "engine": "Unity IL2CPP",
-  "status": "experimental",
+  "status": "verified",
   "tested_versions": [
     "1.1.4 (version code 41, arm64-v8a)"
   ],

@@ -3,7 +3,7 @@
 - Package: `com.lojical.AM2R`
 - Engine: GameMaker Studio YYC
 - Tested build: `1.5.2` (version code `1005012`)
-- Status: experimental; structural verification complete, visual verification pending
+- Status: verified; structurally verified and tested on a physical 4:3 device
 
 AM2R already contains a native 320x240 rendering path. The tested Android
 build normally enables a compiled 426x240 widescreen expansion; this patch
@@ -28,13 +28,13 @@ other unrelated game behavior.
 Check the APK without creating an output:
 
 ```sh
-./patch.sh --check --allow-experimental "/path/to/AM2R-v1-5-2.apk"
+./patch.sh --check "/path/to/AM2R-v1-5-2.apk"
 ```
 
 Create, align, sign, and verify the patched APK:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/AM2R-v1-5-2.apk"
+./patch.sh "/path/to/AM2R-v1-5-2.apk"
 ```
 
 The default output name is `AM2R-v1-5-2-4x3.apk`. See the
@@ -80,9 +80,7 @@ Proprietary-free tests cover ABI-subset discovery, original-to-patched
 transformation, already-patched idempotence, ELF mapping validation, exact
 hash/instruction agreement, refusal of unknown native builds, and the
 aspect-preserving startup-image crop. Development outputs have also passed
-structural patched-state recognition. Complete intro, menu, and gameplay
-inspection on a physical device is still pending, so `--allow-experimental`
-is required.
+structural patched-state recognition. Tested on the physical 4:3 test device.
 
 - Only the four audited 32-bit ABI implementations from the tested build are
   supported; an ARM64 or otherwise rebuilt GameMaker library is refused.

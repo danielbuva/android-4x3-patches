@@ -183,8 +183,8 @@ def run(argv: list[str] | None = None) -> int:
             )
     if config.experimental and not args.allow_experimental:
         raise PatchError(
-            f"{config.display_name} support is experimental because visual verification is "
-            "incomplete or a documented limitation remains; "
+            f"{config.display_name} support is experimental because a documented limitation remains "
+            "(see its README); "
             "rerun with --allow-experimental to continue"
         )
 

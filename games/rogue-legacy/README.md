@@ -1,10 +1,8 @@
 # Rogue Legacy
 
-> [!IMPORTANT]
-> This patch is experimental. Its targets and rebuilt APK are checked
-> automatically, but a complete visual review of every screen and gameplay
-> state is still pending. Use `--allow-experimental` to acknowledge that
-> status; the flag does not bypass compatibility checks.
+> [!NOTE]
+> Verified. Its targets and rebuilt APK are checked automatically, and the
+> patch has been tested on a physical 4:3 device.
 
 - Package: `com.roguelegacy.port`
 - Engine: .NET 8 Android / MonoGame
@@ -67,19 +65,19 @@ non-blocking rule.
 Check the APK before creating an output:
 
 ```sh
-./patch.sh --check --allow-experimental "/path/to/Rogue-Legacy.apk"
+./patch.sh --check "/path/to/Rogue-Legacy.apk"
 ```
 
 Create the patched APK on macOS or Linux:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/Rogue-Legacy.apk"
+./patch.sh "/path/to/Rogue-Legacy.apk"
 ```
 
 On Windows:
 
 ```bat
-patch.bat --allow-experimental "C:\path\to\Rogue-Legacy.apk"
+patch.bat "C:\path\to\Rogue-Legacy.apk"
 ```
 
 The original APK is not overwritten. Unless `--output` is supplied, the
@@ -136,11 +134,8 @@ pause-dimmer, and screen-local
 touch-overlay refinements were
 recognized from the clean reference, rebuilt, signed, and installed in place
 on the physical test device. The installation was returned to adopted storage
-after the update. Device-side visual confirmation of these latest refinements
-is still pending.
+after the update.
 
 The audited `1.4.1-r2` structures are the basis for the production targets.
-Full device-side visual verification across gameplay, title, options, pause,
-map, teleporter, transitions, and touch controls remains pending, so the
-module stays experimental. Fixed 16:9 artwork is kept proportional and may not
+The patch has been tested on the physical 4:3 test device. Fixed 16:9 artwork is kept proportional and may not
 fill the newly exposed vertical area with unique artwork.

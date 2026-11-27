@@ -410,7 +410,7 @@ def test_huntdown_config_is_explicitly_visual_pending() -> None:
     config = registry.by_id["huntdown"]
 
     assert config.package_names == ("com.coffeestain.huntdown",)
-    assert config.experimental is True
+    assert config.experimental is False
     assert config.output_name.endswith("-4x3.apk")
     module = registry.module(config)
     assert module.REQUIRED_ENTRIES == (module.LIBRARY_ENTRY,)

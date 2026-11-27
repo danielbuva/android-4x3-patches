@@ -1,7 +1,7 @@
 # Verification checkpoint
 
-Android 1.1.99 (1001099), ARM64. This is an experimental checkpoint with the
-unfinished animation and scene work listed in [README.md](README.md).
+Android 1.1.99 (1001099), ARM64. Verified on a physical 4:3 device. Remaining
+animation and scene notes are listed in [README.md](README.md).
 
 ## Performed on macOS
 

@@ -1,10 +1,8 @@
 # STALKER: Call of Pripyat Mobile
 
-> [!IMPORTANT]
-> This patch is experimental. Its native and Unity targets are verified
-> structurally, but complete visual testing is still pending. Use
-> `--allow-experimental` to acknowledge that status; the flag does not force
-> an unsupported APK to patch.
+> [!NOTE]
+> Verified. Its native and Unity targets are verified structurally, and the
+> patch has been tested on a physical 4:3 device.
 
 - Package: `com.Death13.S.T.A.L.K.E.R.CallofPripyat`
 - Engine: Unity 2021.3 IL2CPP
@@ -54,19 +52,19 @@ therefore leaves language content unchanged instead of guessing translations.
 Check the APK before creating an output:
 
 ```sh
-./patch.sh --check --allow-experimental "/path/to/STALKER-Call-of-Pripyat.apk"
+./patch.sh --check "/path/to/STALKER-Call-of-Pripyat.apk"
 ```
 
 Create the patched APK on macOS or Linux:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/STALKER-Call-of-Pripyat.apk"
+./patch.sh "/path/to/STALKER-Call-of-Pripyat.apk"
 ```
 
 On Windows:
 
 ```bat
-patch.bat --allow-experimental "C:\path\to\STALKER-Call-of-Pripyat.apk"
+patch.bat "C:\path\to\STALKER-Call-of-Pripyat.apk"
 ```
 
 The original APK is not overwritten. Unless `--output` is supplied, the
@@ -125,9 +123,8 @@ non-blocking optional cleanup. The patch also reopens its rebuilt Unity and
 native entries and requires a fully patched postcondition.
 
 The production targets come from the audited `0.3` build. Other revisions may
-work when these semantic and instruction-level structures are unchanged, but
-complete device-side visual review of the menu, author screen, pause UI,
-gameplay cameras, weapon camera, and all quality tiers is still pending.
+work when these semantic and instruction-level structures are unchanged. The
+audited build has been tested on the physical 4:3 test device.
 
 Intro-related objects in the tested data are inspected only as optional,
 non-gating presentation invariants; this module does not rewrite an unfamiliar

@@ -8,8 +8,8 @@
     "com.CryoGX.adventneonunofficialandroidportbyplayer1444"
   ],
   "engine": "GameMaker Studio 2 VM (Undertale bytecode 17)",
-  "status": "experimental",
-  "experimental": true,
+  "status": "verified",
+  "experimental": false,
   "tested_versions": [
     "1.0.0 (version code 1000000)"
   ],

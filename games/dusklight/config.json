@@ -5,7 +5,7 @@
     "dev.twilitrealm.dusk"
   ],
   "engine": "native SDL/Aurora",
-  "status": "experimental",
+  "status": "verified",
   "output_name": "Dusklight-v1.4.1-4x3.apk",
   "tested_versions": [
     "1.4.1 (10401000)"

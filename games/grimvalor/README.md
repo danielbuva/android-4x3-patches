@@ -3,7 +3,7 @@
 - Package: `com.direlight.grimvalor`
 - Engine: Unity IL2CPP
 - Tested build: `1.2.13` (version code `76`), ARM64
-- Status: experimental; visual review pending
+- Status: verified; tested on a physical 4:3 device
 
 The audited game already contains a 4:3 UI path, while its gameplay and
 cinematic cameras consume Unity's live `Camera.aspect`. This patch enables the
@@ -27,10 +27,10 @@ not a compatibility requirement.
 
 ## Usage
 
-This patch is experimental and must be enabled explicitly:
+Patch it with:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/Grimvalor-v1.2.13.apk"
+./patch.sh "/path/to/Grimvalor-v1.2.13.apk"
 ```
 
 The default output is `output/Grimvalor-v1.2.13-4x3.apk`. Use `--check` first
@@ -65,10 +65,8 @@ signature uniqueness, original/partial/patched states, exact final-state
 verification, rejection of unrelated native changes, and separation of the
 cleanup-only and 4:3 paths.
 
-The transformation is structurally verified for the tested build, but its
-visual result has not yet been reviewed on the target device. In particular,
-testing must confirm the intro, menus, HUD, gameplay camera, cinematics, and
-disabled interstitial and analytics flows.
+The transformation is structurally verified for the tested build and has been
+tested on the physical 4:3 test device.
 
 ## Known limitations
 

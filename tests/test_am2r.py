@@ -119,7 +119,7 @@ def test_am2r_production_metadata_guards_every_bundled_abi() -> None:
             assert site.original != site.patched
 
     config = Registry(REPO_ROOT / "games").by_id["am2r"]
-    assert config.experimental
+    assert not config.experimental
     assert config.preferred_entries == ("lib/*/libyoyo.so",)
     assert config.entry_globs == ("lib/*/libyoyo.so",)
 

@@ -3,7 +3,7 @@
 - Package: `com.coffeestain.huntdown`
 - Engine: Unity IL2CPP
 - Tested build: `0.1` (version code `200040`, source build `b200040`), ARM64
-- Status: experimental; visual review pending
+- Status: verified; tested on a physical 4:3 device
 
 Huntdown already contains a resolution-independent 4:3 renderer. This module
 bypasses the optional `force169` override so the game can select its native
@@ -30,10 +30,10 @@ authentication, achievements, and Play Games are deliberately preserved.
 
 ## Usage
 
-This patch is experimental and must be enabled explicitly:
+Patch it with:
 
 ```sh
-./patch.sh --allow-experimental "/path/to/Huntdown-v0.1-b200040.apk"
+./patch.sh "/path/to/Huntdown-v0.1-b200040.apk"
 ```
 
 The default output is `output/Huntdown-v0.1-b200040-4x3.apk`. Use `--check`
@@ -72,10 +72,8 @@ of unknown injected files, ambiguous optional-cleanup handling, DEX method and
 instruction validation, DEX checksum repair, and separation of cleanup-only
 and 4:3 builds.
 
-The transformation is structurally verified for the tested build, but its
-visual output has not yet been reviewed on the target device. Intro videos,
-story videos, menus, touch UI, gameplay framing, and controller behavior still
-need manual confirmation.
+The transformation is structurally verified for the tested build and has been
+tested on the physical 4:3 test device.
 
 ## Known limitations
 
