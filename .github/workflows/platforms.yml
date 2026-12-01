@@ -1,4 +1,4 @@
-name: Mac and Windows
+name: Platform verification
 on:
   push:
   pull_request:
@@ -10,19 +10,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15, windows-2025, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.11'
           cache: pip
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: platform-tools
       - name: Install Android Build Tools
@@ -30,18 +30,27 @@ jobs:
       - name: Install Windows video tools
         if: runner.os == 'Windows'
         run: choco install ffmpeg --yes --no-progress
-      - name: Install Python dependencies
-        run: python -m pip install -r requirements-dev.txt
-      - name: Install native GDRE Tools
+      - name: Install Linux video tools and virtual display
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg xvfb xauth
+      - name: Install Python test dependencies
+        run: python -m pip install -c .github/ci-constraints.txt -r requirements-dev.txt
+      - name: Install checksum-verified native GDRE Tools
         run: python tools/ci_install_gdre.py
-      - name: Run tests including real signing and Regenesis conversion
+      - name: Run synthetic suite on Linux
+        if: runner.os == 'Linux'
+        env:
+          ANDROID4X3_REQUIRE_NATIVE_TESTS: '1'
+        run: xvfb-run -a python -m pytest -ra
+      - name: Run synthetic suite on macOS or Windows
+        if: runner.os != 'Linux'
         env:
           ANDROID4X3_REQUIRE_NATIVE_TESTS: '1'
         run: python -m pytest -ra
       - name: Compile Python modules
-        run: python -m compileall -q src games patch.py
-      - name: Exercise Mac launcher
-        if: runner.os == 'macOS'
+        run: python -m compileall -q src games patch.py gui.py
+      - name: Exercise POSIX launcher
+        if: runner.os != 'Windows'
         run: ./patch.sh --list-games
       - name: Exercise PowerShell launcher
         if: runner.os == 'Windows'
@@ -50,3 +59,46 @@ jobs:
         if: runner.os == 'Windows'
         shell: cmd
         run: patch.bat --list-games
+      - name: Smoke test the portable source ZIP
+        run: python tools/verify_release.py
+
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - name: Check resolved Python packages against current advisories
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit --strict --no-deps --disable-pip -r .github/ci-constraints.txt
+          pip-audit --strict --no-deps --disable-pip -r requirements-drop.txt
+      - name: Scan repository history for exposed credentials
+        run: |
+          curl --fail --silent --show-error --location https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz --output "$RUNNER_TEMP/gitleaks.tar.gz"
+          cd "$RUNNER_TEMP"
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact=100 --log-opts=--all "$GITHUB_WORKSPACE"
+
+  release-artifact:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, audit]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - name: Build and verify versioned source distribution
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python tools/verify_release.py --release --ref "$RELEASE_TAG" --out dist
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: portable-source
+          path: dist/
+          if-no-files-found: error
