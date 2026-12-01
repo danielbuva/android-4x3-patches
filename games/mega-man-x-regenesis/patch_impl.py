@@ -1,10 +1,8 @@
 """Semantic Godot config/GDScript transformations; no game source is distributed."""
 from __future__ import annotations
 
-import os
 import hashlib
 import re
-import shutil
 import struct
 import subprocess
 import tempfile
@@ -116,12 +114,8 @@ def patch_sparse(index: bytes, payloads: dict[str, bytes]) -> bytes:
 
 
 def gdre() -> str:
-    path = os.environ.get("GDRE_TOOLS") or shutil.which("gdre_tools") or shutil.which("gdre_tools.exe")
-    if path:
-        path = str(Path(path).expanduser().resolve())
-    if not path or not Path(path).is_file():
-        raise ValueError("Install GDRE Tools 2.6.4+ and set GDRE_TOOLS to its executable")
-    return path
+    from android4x3.dependencies import require_gdre
+    return require_gdre()
 
 
 def run_gdre(*args: str) -> None:

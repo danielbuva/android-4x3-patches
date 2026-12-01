@@ -1,9 +1,8 @@
 @echo off
 setlocal
-cd /d "%~dp0" || exit /b 1
-if exist ".venv\Scripts\python.exe" (
-  ".venv\Scripts\python.exe" "patch.py" %*
+if exist "%~dp0.venv\Scripts\python.exe" (
+  "%~dp0.venv\Scripts\python.exe" "%~dp0patch.py" %*
 ) else (
-  py -3 "patch.py" %*
+  py -3 "%~dp0patch.py" %*
 )
 exit /b %ERRORLEVEL%
