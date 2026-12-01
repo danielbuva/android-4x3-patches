@@ -53,7 +53,7 @@ def _row(key, name, found, detail, guidance, url, conditional=False):
 
 def _probe(command):
     try:
-        run = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        run = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              timeout=8, text=True, errors="replace", check=False)
         return run.returncode, run.stdout
     except (OSError, subprocess.TimeoutExpired):
@@ -123,7 +123,14 @@ def _tool(key):
                     "Install a JDK (17 tested) and set JAVA_HOME or place its bin directory on PATH.", JDK)
     if key == "undertalemodcli":
         path = find_undertale_mod_cli()
-        return _row(key, "UndertaleModCli", path, str(path or "CLI not found"),
+        detail = str(path or "CLI not found")
+        ready = False
+        if path:
+            code, output = _probe([str(path), "load", "--help"])
+            ready = code == 0 and "--scripts" in output and "--output" in output
+            if not ready:
+                detail += " could not confirm load --scripts and --output"
+        return _row(key, "UndertaleModCli", ready, detail,
                     "Extract the CLI for your OS and set ANDROID_4X3_UMT to its executable.", UMT)
     if key == "gdre":
         path = discover_gdre()
@@ -134,6 +141,11 @@ def _tool(key):
         path = shutil.which(key)
         ready = bool(path)
         detail = str(path or "Missing from PATH")
+        if path and key == "ffprobe":
+            code, output = _probe([path, "-version"])
+            ready = code == 0 and output.startswith("ffprobe version")
+            if not ready:
+                detail += " could not start ffprobe"
         if path and key == "ffmpeg":
             code, output = _probe([path, "-hide_banner", "-encoders"])
             ready = code == 0 and re.search(r"^\s*V\S*\s+libx264\s", output, re.M) is not None

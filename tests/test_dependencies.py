@@ -51,3 +51,11 @@ def test_gdre_version_accepts_upstream_status_one_and_rejects_old_releases(monke
     deps._gdre_probe.cache_clear()
     monkeypatch.setattr(deps, "_probe", lambda _: (1, "Godot RE Tools v2.6.3\n"))
     assert not deps._tool("gdre")["found"]
+
+
+def test_gamemaker_diagnostics_check_the_cli_contract(monkeypatch):
+    monkeypatch.setattr(deps, "find_undertale_mod_cli", lambda: "/tools/UndertaleModCli")
+    monkeypatch.setattr(deps, "_probe", lambda _: (0, "load --scripts <file> --output <archive>"))
+    assert deps._tool("undertalemodcli")["found"]
+    monkeypatch.setattr(deps, "_probe", lambda _: (1, "Missing runtime"))
+    assert not deps._tool("undertalemodcli")["found"]
