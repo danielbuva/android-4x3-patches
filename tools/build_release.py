@@ -7,7 +7,6 @@ import io
 import json
 import re
 import subprocess
-import tarfile
 import zipfile
 from pathlib import Path
 
@@ -15,8 +14,32 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION_FILE = "src/android4x3/__init__.py"
 
 
-def git(*args):
-    return subprocess.check_output(["git", "-C", str(ROOT), *args])
+def git(*args, input_data=None):
+    return subprocess.check_output(["git", "-C", str(ROOT), *args], input=input_data)
+
+
+def committed_files(commit):
+    """Return canonical blob contents, bypassing working-tree and archive filters."""
+    entries = []
+    for record in git("ls-tree", "-rz", "--full-tree", commit).split(b"\0"):
+        if not record:
+            continue
+        metadata, path = record.split(b"\t", 1)
+        mode, kind, oid = metadata.split()
+        filename = path.decode("utf-8")
+        if kind != b"blob" or mode not in {b"100644", b"100755"}:
+            raise SystemExit(f"Unsupported source entry {filename}")
+        entries.append((filename, int(mode, 8), oid))
+
+    entries.sort()
+    request = b"".join(oid + b"\n" for _, _, oid in entries)
+    blobs = io.BytesIO(git("cat-file", "--batch", input_data=request))
+    for filename, mode, expected_id in entries:
+        oid, kind, length = blobs.readline().split()
+        data = blobs.read(int(length))
+        if oid != expected_id or kind != b"blob" or blobs.read(1) != b"\n":
+            raise SystemExit(f"Invalid Git object response for {filename}")
+        yield filename, mode, data
 
 
 def build(revision: str, out: Path, *, release=False):
@@ -34,26 +57,16 @@ def build(revision: str, out: Path, *, release=False):
     name = f"android-4x3-patches-{version}"
     out.mkdir(parents=True, exist_ok=True)
     archive = out / (name + ".zip")
-    # git archive reads canonical line endings/modes from the tree even on Windows.
-    # A source release excludes local outputs, APKs, caches and signing credentials.
-    source_tar = git("archive", "--format=tar", commit)
-    with tarfile.open(fileobj=io.BytesIO(source_tar), mode="r:") as source_tree, \
-            zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as packed:
-        for member in sorted(source_tree.getmembers(), key=lambda item: item.name):
-            if member.isdir():
-                continue
-            if not member.isfile():
-                raise SystemExit(f"Unsupported source entry {member.name}")
-            if member.name.lower().endswith((".apk", ".apks", ".apkm", ".aab", ".xapk", ".obb",
-                                              ".jks", ".p12", ".pfx", ".keystore", ".pem", ".key")):
-                if member.name != "demo/field-survey.apk":
-                    raise SystemExit(f"Unexpected package or credential in source tree: {member.name}")
-            item = zipfile.ZipInfo(name + "/" + member.name, date_time=(1980, 1, 1, 0, 0, 0))
+    with zipfile.ZipFile(archive, "w") as packed:
+        for filename, mode, data in committed_files(commit):
+            if filename.lower().endswith((".apk", ".apks", ".apkm", ".aab", ".xapk", ".obb",
+                                          ".jks", ".p12", ".pfx", ".keystore", ".pem", ".key")):
+                if filename != "demo/field-survey.apk":
+                    raise SystemExit(f"Unexpected package or credential in source tree: {filename}")
+            item = zipfile.ZipInfo(name + "/" + filename, date_time=(1980, 1, 1, 0, 0, 0))
             item.create_system = 3
-            mode = 0o755 if member.mode & 0o111 else 0o644
-            item.external_attr = (0o100000 | mode) << 16
-            packed.writestr(item, source_tree.extractfile(member).read(),
-                            compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            item.external_attr = mode << 16
+            packed.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with archive.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     provenance = dict(version=version, source_commit=commit, artifact=archive.name,

@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -36,5 +37,10 @@ def test_release_matches_committed_tree_and_rebuilds_identically(tmp_path):
         for name in ["LICENSE", "THIRD_PARTY_NOTICES.md", "patch.py", "patch.sh"]:
             assert packed.read(root + name) == subprocess.check_output(
                 ["git", "-C", str(ROOT), "show", "HEAD:" + name])
-    subprocess.run(command, check=True)
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == digest
+    # Windows Git commonly exports CRLF even from a pristine checkout.
+    # Release files must come from blob contents under either configuration.
+    for setting in ("true", "false"):
+        env = {**os.environ, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf",
+               "GIT_CONFIG_VALUE_0": setting}
+        subprocess.run(command, check=True, env=env)
+        assert hashlib.sha256(archive.read_bytes()).hexdigest() == digest
