@@ -11,7 +11,7 @@ uv pip compile --python 3.11 --no-header --no-annotate -o resolved-audit.txt req
 uvx --from pip-audit==2.10.1 pip-audit --strict --no-deps --disable-pip -r resolved-audit.txt
 uvx --from pip-audit==2.10.1 pip-audit --strict --no-deps --disable-pip -r requirements-drop.txt
 # Check every pinned distribution, including platform-specific CI dependencies.
-sed 's/ ;.*//' .github/ci-constraints.txt > resolved-ci-audit.txt
+python -c "from pathlib import Path; print(chr(10).join(line.split()[0] for line in Path('.github/ci-lock.txt').read_text().splitlines() if line and not line[0].isspace()))" > resolved-ci-audit.txt
 uvx --from pip-audit==2.10.1 pip-audit --strict --no-deps --disable-pip -r resolved-ci-audit.txt
 ```
 
@@ -19,7 +19,7 @@ Each result concerns known PyPI advisories for those versions. Java, Android SDK
 
 ## Secret scan
 
-Gitleaks 8.30.1 scanned all 36 fetched commits through `3e167a6` with its default rules and full value redaction. A separate directory scan of the tracked and non-ignored working files also returned zero findings. Run the following on a clean checkout to cover reachable Git history and delivery files. Keep local APKs, keystores and development environments outside the scanned source tree. [Gitleaks](https://github.com/gitleaks/gitleaks)
+Gitleaks 8.30.1 scanned all 49 reachable local and fetched commits through `d03276e`, then the extracted release archive containing 215 files. Both runs returned zero findings with the default rules and full value redaction. Run the following on a clean checkout to cover reachable Git history and delivery files. Keep local APKs, keystores and development environments outside the scanned source tree. [Gitleaks](https://github.com/gitleaks/gitleaks)
 
 ```sh
 gitleaks git --redact=100 --log-opts=--all .

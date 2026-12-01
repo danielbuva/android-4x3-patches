@@ -19,6 +19,14 @@ In a separate instrumented large run the sign stage consumed 1,135 ms. This stag
 
 The default pipeline releases each intermediate after the next stage succeeds. In the separate `--keep-work` comparison, retaining intermediates raised measured scratch use to 403,766,501 bytes. Default processing used 269,538,211 bytes, **33.2% less scratch space** on the same large input. Both outputs passed signature and target verification. The engine also hashes non-signature payloads and compares them with expected content, accounting for declared replacements.
 
+## Distribution size
+
+The verified portable source ZIP for revision `d03276e0699e9eecde41447ede803c5089e86251` is **1,155,958 bytes (1.10 MiB)**, including the runnable demo and recordings. Two builds using CPython 3.11.16 and zlib 1.2.12 produced SHA-256 `22ffae3ede962d195c3740809a7598f573bdfed9637dbf41f0c4d8d6b287b451`. The packaged registry, desktop launcher help and demo compatibility check ran with site packages disabled. Rebuild that exact snapshot with the [release verifier](../tools/verify_release.py).
+
+```sh
+python tools/verify_release.py --ref d03276e0699e9eecde41447ede803c5089e86251 --out dist
+```
+
 ## Reproduce
 
 The benchmark requires Python 3.11+, Android Build Tools, a JDK, and a desktop with Tk for window timings. The parent sampler uses psutil 7.2.2 in its isolated benchmark environment. Run from the repository root.

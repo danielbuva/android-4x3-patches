@@ -53,5 +53,12 @@
     "tk_version": "9.0.4",
     "small_check_ms": 222.73,
     "small_apply_ms": 546.85
+  },
+  "distribution": {
+    "source_commit": "d03276e0699e9eecde41447ede803c5089e86251",
+    "bytes": 1155958,
+    "sha256": "22ffae3ede962d195c3740809a7598f573bdfed9637dbf41f0c4d8d6b287b451",
+    "zlib": "1.2.12",
+    "python": "3.11.16"
   }
 }
