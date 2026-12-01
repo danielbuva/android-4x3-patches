@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Survey</title>
+<link rel="stylesheet" href="viewport.css">
+<style>
+* { box-sizing: border-box }
+html, body, svg.scene { display: block; height: 100%; width: 100%; margin: 0; background: #13191c }
+#window { y: var(--camera-top); height: var(--camera-height) }
+#instrument { transform: translateY(var(--hud-y)) }
+text { font-family: monospace }
+</style></head><body>
+<svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img"
+    aria-label="Field Survey. An observatory and field technician under a mineral-green night sky.">
+<defs>
+  <clipPath id="camera"><rect id="window" x="0" width="640"/></clipPath>
+  <pattern id="sky-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+    <path d="M24 21v6m-3-3h6" fill="none" stroke="#a2c4aa" stroke-opacity=".16"/>
+  </pattern>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="m-2 2 4-4m-2 10 8-8m-2 10 4-4" stroke="#456963" stroke-width="2"/>
+  </pattern>
+  <pattern id="plate" width="22" height="16" patternUnits="userSpaceOnUse">
+    <path d="M0 0h22v16" fill="none" stroke="#426760" stroke-width="1"/>
+  </pattern>
+  <g id="beacon">
+    <path d="M0 0v31m-6 1h12" fill="none" stroke="#182b2e" stroke-width="3"/>
+    <rect x="-4" y="-5" width="8" height="7" fill="#e8a66d"/>
+    <path d="M-4 9h8" stroke="#e0d6ab" stroke-width="2"/>
+  </g>
+</defs>
+<g clip-path="url(#camera)">
+  <path fill="#26454b" d="M0 0h640v480H0z"/>
+  <path fill="url(#sky-grid)" d="M0 0h640v240H0z"/>
+  <g fill="#e1dec2">
+    <circle cx="34" cy="79" r="1.7"/><circle cx="94" cy="31" r="1.3"/>
+    <circle cx="128" cy="90" r="1"/><circle cx="179" cy="69" r="1.6"/>
+    <circle cx="249" cy="29" r="1"/><circle cx="297" cy="72" r="2"/>
+    <circle cx="347" cy="35" r="1.2"/><circle cx="369" cy="104" r="1.5"/>
+    <circle cx="470" cy="71" r="1"/><circle cx="570" cy="83" r="1.5"/>
+    <circle cx="620" cy="32" r="1"/><circle cx="204" cy="101" r="1"/>
+  </g>
+  <g transform="rotate(-16 505 38)">
+    <ellipse cx="505" cy="38" rx="38" ry="8" fill="none" stroke="#87a599" stroke-width="2"/>
+    <circle cx="505" cy="38" r="20" fill="#ecb377"/>
+    <path d="M486 33q17 4 38-1m-37 12q21 3 37-2" stroke="#d29866" stroke-width="3" fill="none"/>
+    <path d="M467 38a38 8 0 0 0 76 0" stroke="#c6c4a2" fill="none" stroke-width="2"/>
+  </g>
+  <path fill="#648782" d="M0 168 49 145 79 154 157 93 171 89 224 120 242 109 328 167 385 126 416 143 448 117 482 128 549 92 589 117 640 103v130H0z"/>
+  <path fill="#8ba399" d="m111 128 46-35 14-4 37 22-27-6-9-6-9 10 1-11zm407-17 31-19 40 25-27-10-12-5z"/>
+  <path fill="#446b6a" d="M0 153 64 170 130 143 167 165 232 146 300 158 331 150 398 172 478 140 514 150 582 125 640 153v83H0z"/>
+  <path fill="#355952" d="M0 180 62 169 121 191 183 177 240 186 315 172 375 189 431 167 514 185 567 158 640 166v95H0z"/>
+  <path fill="#708b74" d="M0 220 50 213 85 221 128 208 161 213 220 203 282 211 339 195 397 205 430 198 493 205 564 192 640 197v115H0z"/>
+  <path d="m0 240 86-8 51 6 60-7m229-9 52-5 58 4 104-15" stroke="#a0ac89" stroke-width="3" fill="none"/>
+  <!-- Survey station, painted in fixed world coordinates. -->
+  <g stroke="#223837" stroke-linejoin="round" stroke-width="3">
+    <path d="m76 281 22-8 205-2 26 9-24 12H91z" fill="#466459"/>
+    <path d="m101 227 29-33h104l32 29v51H101z" fill="#b6c1a0"/>
+    <path d="m99 227 29-38h108l33 38h-15l-23-25h-97l-21 25z" fill="#dfd3aa"/>
+    <path d="M107 233h151v36H107z" fill="#789483"/>
+    <path d="M108 232h149v36H108z" fill="url(#plate)" stroke="none"/>
+    <path d="M122 236h59v18h-59z" fill="#263e41"/>
+    <path d="M127 240h49" stroke="#acc4b5"/>
+    <path d="M141 236v18m22-18v18" fill="none"/>
+    <path d="M210 234h25v39h-25z" fill="#3f5e57"/>
+    <path d="M214 238h17v9h-17z" fill="#ebaa76" stroke="none"/>
+    <path d="M112 273v9m132-9v8" stroke-width="7"/>
+    <path d="M154 187v-21l-12-14m15 34 4-16" fill="none"/>
+    <path d="M122 147q8 35 40 17z" fill="#d3d0ac"/>
+    <path d="m148 156 8-15" fill="none"/><circle cx="157" cy="139" r="3" fill="#e9a674"/>
+  </g>
+  <text x="123" y="267" fill="#243c38" font-size="8" letter-spacing="1.3">POST R-07</text>
+  <path fill="#9ba78a" d="m0 294 78-11 48 7 105-5 82-9 64 10 55-10 95 4 69-13 44 6v207H0z"/>
+  <path fill="#798e77" d="m0 321 84-26 69 6 111-13 71 15 87-15 85 4 133-7v195H0z"/>
+  <path fill="#bdb897" d="m263 283 26-2 46 12-51 29-52 37 102 58 91 63H250l-85-76-55-38 66-39 111-32z"/>
+  <path d="m280 288 16 8-89 44m-53 28 67 42m60 47 28 23" fill="none" stroke="#d6c7a1" stroke-width="3" stroke-dasharray="11 7"/>
+  <g fill="#415c53">
+    <path d="m18 318 9-8 16 2 6 7zm325 21 15-10 27 3 6 10zm104-23 10-7 19 1 7 7zm115 52 16-14 20 5 7 8z"/>
+    <path d="m20 411 17-15 26-1 11 15zm414-1 9-5 16 1 3 4zm131 31 23-15 41 7 10 12z"/>
+  </g>
+  <g transform="translate(366 291)" stroke="#243836" stroke-width="2">
+    <path d="m-12 16 11-1 15 4-16 2z" fill="#617867" stroke="none"/>
+    <path d="M-5 1h10v9l4 6H4l-4-5-4 5h-5l4-9z" fill="#384e47"/>
+    <path d="m-5-9 10-1 3 12-13 2-4-6z" fill="#e1a56c"/>
+    <rect x="-4" y="-18" rx="2" width="11" height="10" fill="#d6cfaa"/>
+    <path d="M0-15h7v3H0" fill="#324b4d" stroke="none"/>
+  </g>
+  <use href="#beacon" x="53" y="263"/><use href="#beacon" x="571" y="234"/>
+  <path d="m0 447 74-22 77 19 36 36H0zm455 33 57-25 64-14 64 13v26z" fill="#496357"/>
+  <g transform="translate(460 436)">
+    <path d="m0 0 12-8 25 1 7 7v16H0z" fill="#b09a71" stroke="#30453f" stroke-width="3"/>
+    <path d="M0 1h44v6H0z" fill="#e3ac72"/><path d="M13-5v20m17-20v20" stroke="#46584a" stroke-width="3"/>
+  </g>
+</g>
+<g id="instrument">
+  <rect x="14" y="0" width="109" height="16" fill="#203337"/>
+  <circle cx="23" cy="8" r="2.5" fill="#edb579"/>
+  <text x="30" y="11" fill="#ecdfbf" font-size="9" letter-spacing="1.4">FIELD SURVEY</text>
+  <path d="M534 12v-8m8 8V1m8 11V6" stroke="#263b38" stroke-width="2"/>
+  <text x="558" y="11" fill="#263b38" font-size="10" font-weight="bold">028 : 17</text>
+</g>
+</svg></body></html>
