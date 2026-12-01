@@ -16,20 +16,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SYNTHETIC_ENTRY = "assets/patch state.bin"
 
 
-def _simple_repack(
-    _repo: Path,
-    input_apk: Path,
-    output_apk: Path,
-    replacements: dict[str, Path],
-) -> None:
-    output_apk.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(input_apk, "r") as source, zipfile.ZipFile(output_apk, "w") as output:
-        output.comment = source.comment
-        for info in source.infolist():
-            data = replacements[info.filename].read_bytes() if info.filename in replacements else source.read(info)
-            output.writestr(info, data)
-
-
 def _simple_align(unsigned: Path, aligned: Path) -> None:
     shutil.copy2(unsigned, aligned)
 
@@ -51,7 +37,6 @@ def test_cli_handles_paths_with_spaces_end_to_end(
     )
     output_apk = tmp_path / "patched output with spaces" / "Synthetic Game 4x3.apk"
     monkeypatch.setattr(cli, "_repo_root", lambda: repo)
-    monkeypatch.setattr(cli, "repack_with_optional_branding", _simple_repack)
     monkeypatch.setattr(cli, "align_apk", _simple_align)
     monkeypatch.setattr(cli, "verify_alignment", lambda _apk: None)
 
@@ -226,3 +211,111 @@ def test_check_rejects_corrupt_unrelated_apk_entry(
 
     with pytest.raises(PatchError, match="CRC verification failed"):
         cli.run(["--check", str(apk)])
+
+
+def test_cancel_before_publication_retains_output_and_input(
+    tmp_path, make_synthetic_game, make_apk, text_manifest, monkeypatch
+):
+    repo = tmp_path / "repo"
+    make_synthetic_game(repo)
+    original = make_apk(
+        tmp_path / "café original.apk",
+        manifest=text_manifest("example.synthetic.game"),
+        entries=[(SYNTHETIC_ENTRY, b"ORIGINAL", zipfile.ZIP_STORED)],
+    )
+    before = original.read_bytes()
+    output = tmp_path / "verified earlier.apk"
+    output.write_bytes(b"old output")
+    stages = []
+
+    def cancel(stage):
+        stages.append(stage)
+        if stage == "publish":
+            raise PatchError("cancelled")
+
+    monkeypatch.setattr(cli, "_repo_root", lambda: repo)
+    monkeypatch.setattr(cli, "align_apk", _simple_align)
+    monkeypatch.setattr(cli, "verify_alignment", lambda _apk: None)
+    with pytest.raises(PatchError, match="cancelled"):
+        cli.run([str(original), "-o", str(output), "--unsigned", "--force"], on_stage=cancel)
+    assert stages == ["check", "probe", "apply", "rebuild", "align", "verify", "publish"]
+    assert output.read_bytes() == b"old output"
+    assert original.read_bytes() == before
+
+
+def test_input_replaced_between_inspection_and_publish_is_rejected(
+    tmp_path, make_synthetic_game, make_apk, text_manifest, monkeypatch
+):
+    repo = tmp_path / "repo"
+    make_synthetic_game(repo)
+    original = make_apk(
+        tmp_path / "source.apk",
+        manifest=text_manifest("example.synthetic.game"),
+        entries=[(SYNTHETIC_ENTRY, b"ORIGINAL", zipfile.ZIP_STORED)],
+    )
+    target = tmp_path / "new.apk"
+
+    def swap_input(stage):
+        if stage == "publish":
+            replacement = tmp_path / "another download"
+            replacement.write_bytes(original.read_bytes())
+            replacement.replace(original)
+
+    monkeypatch.setattr(cli, "_repo_root", lambda: repo)
+    monkeypatch.setattr(cli, "align_apk", _simple_align)
+    monkeypatch.setattr(cli, "verify_alignment", lambda _apk: None)
+    with pytest.raises(PatchError, match="input APK changed"):
+        cli.run([str(original), "-o", str(target), "--unsigned"], on_stage=swap_input)
+    assert not target.exists()
+
+
+def test_changed_unrelated_payload_fails_before_publication(
+    tmp_path, make_synthetic_game, make_apk, text_manifest, monkeypatch
+):
+    repo = tmp_path / "repo"
+    make_synthetic_game(repo)
+    original = make_apk(
+        tmp_path / "source.apk",
+        manifest=text_manifest("example.synthetic.game"),
+        entries=[(SYNTHETIC_ENTRY, b"ORIGINAL", zipfile.ZIP_STORED),
+                 ("assets/unrelated.bin", b"user data", zipfile.ZIP_DEFLATED)],
+    )
+    before = original.read_bytes()
+    output = tmp_path / "never published.apk"
+
+    def bad_align(unsigned, aligned):
+        with zipfile.ZipFile(unsigned) as source, zipfile.ZipFile(aligned, "w") as target:
+            for info in source.infolist():
+                data = b"changed" if info.filename == "assets/unrelated.bin" else source.read(info)
+                target.writestr(info, data)
+
+    monkeypatch.setattr(cli, "_repo_root", lambda: repo)
+    monkeypatch.setattr(cli, "align_apk", bad_align)
+    monkeypatch.setattr(cli, "verify_alignment", lambda _apk: None)
+    with pytest.raises(PatchError, match="payload verification failed for 'assets/unrelated.bin'"):
+        cli.run([str(original), "-o", str(output), "--unsigned"])
+    assert not output.exists()
+    assert original.read_bytes() == before
+
+
+@pytest.mark.parametrize("use_custom_key", [False, True])
+def test_force_cannot_publish_over_signing_identity(
+    tmp_path, make_synthetic_game, make_apk, text_manifest, monkeypatch, use_custom_key
+):
+    from android4x3 import signing
+    repo = tmp_path / "repo"
+    make_synthetic_game(repo)
+    source = make_apk(
+        tmp_path / "source.apk", manifest=text_manifest("example.synthetic.game"),
+        entries=[(SYNTHETIC_ENTRY, b"ORIGINAL", zipfile.ZIP_STORED)],
+    )
+    key = tmp_path / ("custom identity" if use_custom_key else "signing.p12")
+    key.write_bytes(b"user-owned key")
+    monkeypatch.setattr(signing, "_state_dir", lambda: tmp_path)
+    monkeypatch.setattr(cli, "_repo_root", lambda: repo)
+    args = [str(source), "--force", "-o", str(key)]
+    if use_custom_key:
+        args.extend(["--keystore", str(key)])
+    with pytest.raises(PatchError, match="belongs to a signing identity"):
+        cli.run(args)
+    assert key.read_bytes() == b"user-owned key"

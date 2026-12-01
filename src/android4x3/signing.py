@@ -6,9 +6,9 @@ import json
 import os
 import secrets
 import shutil
-import stat
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from .errors import PatchError
@@ -80,6 +80,16 @@ def find_android_tool(name: str, *, platform: str | None = None) -> Path:
     )
 
 
+def find_java_tool(name: str) -> str | None:
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        executable = f"{name}.exe" if os.name == "nt" else name
+        candidate = Path(java_home).expanduser() / "bin" / executable
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate.resolve())
+    return shutil.which(name)
+
+
 def _state_dir() -> Path:
     if os.name == "nt":
         base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
@@ -88,29 +98,62 @@ def _state_dir() -> Path:
     return base / "android-4x3-patches"
 
 
+@contextmanager
+def _identity_lock(state: Path):
+    # An OS lock is released even if the first-run process is killed.
+    path = state / ".identity.lock"
+    if path.is_symlink():
+        raise PatchError("signing lock path is a symbolic link")
+    with path.open("a+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+            if stream.tell() == 0:
+                stream.write(b"0")
+                stream.flush()
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(stream, fcntl.LOCK_EX)
+        yield  # Closing the descriptor releases either platform's lock.
+
+
+def protect_signing_files(output: Path, custom_key: Path | None) -> None:
+    reserved = {
+        _state_dir() / name for name in (
+            "signing.p12", "signing-password.txt", "signing-key-password.txt",
+            "signing.json", ".identity.lock",
+        )
+    }
+    if custom_key is not None:
+        reserved.add(custom_key.expanduser())
+    if output.resolve() in {path.resolve() for path in reserved}:
+        raise PatchError("output path belongs to a signing identity; choose a different APK filename")
+
+
 def _secure_write(path: Path, text: str) -> None:
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    descriptor, name = tempfile.mkstemp(dir=path.parent, prefix=".credential-")
+    temporary = Path(name)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(text)
+        os.replace(temporary, path)
     finally:
-        try:
-            os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
-        except OSError:
-            pass
+        temporary.unlink(missing_ok=True)
 
 
 def _run(command: list[str], *, env: dict[str, str] | None = None, cwd: Path | None = None) -> str:
     # Use the SDK's Java entry point directly on Windows. This keeps APK paths
     # containing spaces or cmd.exe metacharacters out of the batch-file shell.
-    if Path(command[0]).name.lower() == "apksigner.bat":
+    if Path(command[0]).name.lower() in {"apksigner.bat", "apksigner.cmd"}:
         jar = Path(command[0]).parent / "lib" / "apksigner.jar"
-        java = shutil.which("java")
+        java = find_java_tool("java")
         if not java or not jar.is_file():
             raise PatchError("Windows apksigner requires Java on PATH and SDK lib/apksigner.jar")
         command = [java, "-jar", str(jar), *command[1:]]
     completed = subprocess.run(
         command,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -123,7 +166,11 @@ def _run(command: list[str], *, env: dict[str, str] | None = None, cwd: Path | N
     if completed.returncode:
         safe = ["<secret>" if "ANDROID4X3" in part else part for part in command]
         detail = completed.stdout.strip()
-        raise PatchError(f"command failed: {' '.join(safe)}\n{detail}")
+        for key in ("ANDROID4X3_KEYSTORE_PASSWORD", "ANDROID4X3_KEY_PASSWORD"):
+            secret = os.environ.get(key)
+            if secret:
+                detail = detail.replace(secret, "<secret>")
+        raise PatchError(f"command failed: {' '.join(safe)}\n{detail[-3000:]}")
     return completed.stdout
 
 
@@ -132,62 +179,55 @@ def ensure_keystore(custom: Path | None = None) -> tuple[Path, str, Path, Path]:
     if custom is not None:
         raise PatchError("custom keystores are handled by sign_apk")
     state = _state_dir()
+    if state.is_symlink():
+        raise PatchError("signing state must be a private directory, not a symbolic link")
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
-    try:
+    if os.name != "nt":
         os.chmod(state, 0o700)
-    except OSError:
-        pass
+    with _identity_lock(state):
+        return _load_or_generate_identity(state)
+
+
+def _load_or_generate_identity(state: Path) -> tuple[Path, str, Path, Path]:
     password_file = state / "signing-password.txt"
     key_password_file = state / "signing-key-password.txt"
     metadata_file = state / "signing.json"
     keystore = state / "signing.p12"
     alias = "android4x3"
 
+    for path in (password_file, key_password_file, keystore, metadata_file):
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise PatchError(f"invalid local signing identity file: {path.name}")
+    if keystore.exists() and not (password_file.exists() and key_password_file.exists()):
+        raise PatchError("existing signing key is missing its password file; restore your signing-state backup")
     if not password_file.exists():
         _secure_write(password_file, secrets.token_urlsafe(32) + "\n")
     if not key_password_file.exists():
         _secure_write(key_password_file, password_file.read_text(encoding="utf-8"))
     if not keystore.exists():
-        keytool = shutil.which("keytool")
+        keytool = find_java_tool("keytool")
         if not keytool:
             raise PatchError("keytool was not found; install a JDK (Java 17 or newer recommended)")
-        environment = os.environ.copy()
-        environment["ANDROID4X3_STOREPASS_FILE"] = str(password_file)
-        _run(
-            [
-                keytool,
-                "-genkeypair",
-                "-storetype",
-                "PKCS12",
-                "-keystore",
-                keystore.name if os.name == "nt" else str(keystore),
-                "-alias",
-                alias,
-                "-keyalg",
-                "RSA",
-                "-keysize",
-                "3072",
-                "-validity",
-                "10000",
-                "-dname",
-                "CN=Android 4x3 Patcher",
-                "-storepass:file",
-                password_file.name if os.name == "nt" else str(password_file),
-                "-keypass:file",
-                key_password_file.name if os.name == "nt" else str(key_password_file),
-                "-noprompt",
-            ],
-            env=environment,
-            cwd=state if os.name == "nt" else None,
-        )
-        try:
-            os.chmod(keystore, 0o600)
-        except OSError:
-            pass
-        _secure_write(
-            metadata_file,
-            json.dumps({"alias": alias, "format": "PKCS12"}, indent=2) + "\n",
-        )
+        # Give keytool a fresh path. A failed key generation cannot publish a
+        # partial identity. Relative arguments also handle Unicode Windows homes.
+        with tempfile.TemporaryDirectory(dir=state, prefix=".keygen-") as directory:
+            work = Path(directory)
+            pending = work / keystore.name
+            _run(
+                [
+                    keytool, "-genkeypair", "-storetype", "PKCS12", "-keystore", keystore.name,
+                    "-alias", alias, "-keyalg", "RSA", "-keysize", "3072", "-validity", "10000",
+                    "-dname", "CN=Android 4x3 Patcher", "-storepass:file",
+                    os.path.relpath(password_file, work), "-keypass:file",
+                    os.path.relpath(key_password_file, work), "-noprompt",
+                ],
+                cwd=work,
+            )
+            if os.name != "nt":
+                pending.chmod(0o600)
+            os.replace(pending, keystore)
+    if not metadata_file.exists():
+        _secure_write(metadata_file, json.dumps({"alias": alias, "format": "PKCS12"}, indent=2) + "\n")
     return keystore, alias, password_file, key_password_file
 
 
@@ -234,7 +274,10 @@ def sign_apk(aligned: Path, signed: Path, custom_keystore: Path | None = None) -
                 password_file,
                 key_password_file,
             )
-    _run([str(apksigner), "verify", "--verbose", "--print-certs", str(signed)])
+    if os.name == "nt":
+        _run([str(apksigner), "verify", "--verbose", "--print-certs", signed.name], cwd=signed.parent)
+    else:
+        _run([str(apksigner), "verify", "--verbose", "--print-certs", str(signed)])
 
 
 def _sign_with_files(

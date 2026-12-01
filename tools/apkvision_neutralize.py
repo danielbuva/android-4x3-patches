@@ -17,6 +17,7 @@ import copy
 import collections
 import contextlib
 import dataclasses
+import errno
 import hashlib
 import json
 import os
@@ -38,6 +39,8 @@ ZIP64_EXTRA_ID = 0x0001
 # The ZIP32 size/offset fields use 0xFFFFFFFF as the ZIP64 sentinel, so this
 # is the largest value that can be represented without an extension record.
 ZIP32_LIMIT = 0xFFFFFFFE
+# This optional pass examines whole DEX/native blobs. Leave larger sets to the core patch.
+MAX_CANDIDATE_BYTES = 256 * 1024 * 1024
 
 KNOWN_AVCONFIG_SHA256 = {
     # Lexend font stored as assets/AVConfig.json in the accepted APK set.
@@ -1064,6 +1067,42 @@ def _is_dusklight_launch_runtime(
     )
 
 
+def _output_path(source: Path, requested: Path) -> Path:
+    requested = requested.expanduser()
+    output = requested.parent.resolve() / requested.name
+    if output.is_symlink():
+        raise PatchError("output must be a regular file path, not a symbolic link")
+    if output == source.resolve() or (output.exists() and source.samefile(output)):
+        raise PatchError("output path must differ from the input; originals are never overwritten")
+    return output
+
+
+def _publish_new(ready: Path, output: Path) -> None:
+    # This utility can also be run as a single file outside the repository.
+    if os.name == "nt":
+        os.rename(ready, output)  # Windows rename fails when the destination exists.
+        return
+    try:
+        os.link(ready, output)
+        return
+    except OSError as exc:
+        if exc.errno not in {errno.EPERM, errno.ENOSYS, errno.EOPNOTSUPP}:
+            raise
+    # FAT/exFAT have no hard links. macOS and Linux offer exclusive renames.
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    source, destination = os.fsencode(ready), os.fsencode(output)
+    if sys.platform == "darwin" and hasattr(libc, "renamex_np"):
+        status = libc.renamex_np(source, destination, 4)  # RENAME_EXCL
+    elif sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        status = libc.renameat2(-100, source, -100, destination, 1)  # AT_FDCWD, RENAME_NOREPLACE
+    else:
+        raise PatchError("choose a filesystem with exclusive publication support for this output")
+    if status:
+        reason = ctypes.get_errno()
+        raise OSError(reason, os.strerror(reason), str(output))
+
+
 def analyze_apk(
     input_path: Path,
     output_path: Path | None = None,
@@ -1081,9 +1120,7 @@ def analyze_apk(
     if input_path.suffix.lower() != APK_SUFFIX:
         raise PatchError("input file must have an .apk suffix")
     if output_path is not None:
-        output_path = output_path.expanduser().resolve()
-        if output_path == input_path:
-            raise PatchError("output path must differ from the input; originals are never overwritten")
+        output_path = _output_path(input_path, output_path)
     if rename_namespace is not None:
         _namespace_replacements(rename_namespace)
 
@@ -1123,6 +1160,7 @@ def analyze_apk(
 
         plan.detection_reasons.extend(_structural_markers(infos))
         candidate_data: dict[str, bytes] = {}
+        remaining = MAX_CANDIDATE_BYTES
         for info in infos:
             lower = info.filename.lower()
             basename = Path(lower).name
@@ -1133,7 +1171,15 @@ def analyze_apk(
                 or lower in BRANDING_ASSET_NAMES
             ):
                 replacement = plan.replacement_files.get(info.filename)
-                candidate_data[info.filename] = replacement.read_bytes() if replacement else apk.read(info)
+                size = replacement.stat().st_size if replacement else info.file_size
+                if size > remaining:
+                    raise PatchError("optional branding candidates exceed the inspection budget")
+                with (replacement.open("rb") if replacement else apk.open(info)) as stream:
+                    data = stream.read(size + 1)
+                if len(data) != size:
+                    raise PatchError("optional branding candidate changed during inspection")
+                remaining -= size
+                candidate_data[info.filename] = data
 
         for name, data in candidate_data.items():
             lower = name.lower()
@@ -1299,10 +1345,10 @@ def _copy_with_sha256(source: object, target: object) -> tuple[int, str]:
     return total, digest.hexdigest()
 
 
-def _write_apk(plan: PatchPlan, *, force: bool, full_verify: bool) -> None:
+def _write_apk(plan: PatchPlan, *, force: bool, full_verify: bool) -> dict[str, tuple[int, str]]:
     if plan.output_path is None:
         raise PatchError("an output path is required when not using --dry-run")
-    output = plan.output_path
+    output = _output_path(plan.input_path, plan.output_path)
     if output.exists() and not force:
         raise PatchError(f"output already exists (use --force to replace it): {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -1361,13 +1407,17 @@ def _write_apk(plan: PatchPlan, *, force: bool, full_verify: bool) -> None:
         input_mode = stat.S_IMODE(plan.input_path.stat().st_mode)
         os.chmod(temp_path, input_mode)
         _verify_output(temp_path, expected, modified_output_names, plan, full_verify=full_verify)
-        os.replace(temp_path, output)
-        plan.wrote_output = True
-    except Exception:
         try:
-            temp_path.unlink(missing_ok=True)
-        finally:
-            raise
+            if force:
+                os.replace(temp_path, output)
+            else:
+                _publish_new(temp_path, output)
+        except FileExistsError as exc:
+            raise PatchError(f"output already exists: {output}") from exc
+        plan.wrote_output = True
+        return modified_output_names
+    finally:
+        temp_path.unlink(missing_ok=True)
 
 
 def _verify_output(

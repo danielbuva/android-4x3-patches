@@ -10,7 +10,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'src'))
-from android4x3.apk import inspect_apk, repack_with_optional_branding, verify_zip
+from android4x3.apk import inspect_apk, repack_apk, verify_zip
+from android4x3.output import output_path, publish_apk
 from android4x3.errors import PatchError
 from android4x3.signing import align_apk, sign_apk
 
@@ -104,8 +105,8 @@ def main(argv=None):
     try:
         if not args.check and args.output is None:
             raise PatchError('Use --check or supply --output for the experimental APK')
-        if args.output and (args.output.exists() or args.output.resolve() == args.apk.resolve()):
-            raise PatchError('Output must be a new file, separate from the source')
+        if args.output:
+            args.output = output_path(args.apk, args.output)
         result, already = inspect(args.apk)
         print('Compatible ARM64 display-mode patch' + (' (already applied)' if already else ''))
         if args.check:
@@ -119,14 +120,11 @@ def main(argv=None):
                 path.write_bytes(data)
                 replacements[entry] = path
             unsigned, aligned, signed = (work/name for name in ('unsigned.apk','aligned.apk','signed.apk'))
-            repack_with_optional_branding(ROOT, args.apk, unsigned, replacements)
+            repack_apk(args.apk, unsigned, replacements)
             align_apk(unsigned, aligned)
             sign_apk(aligned, signed)
             verify_zip(signed, full=True, allow_signatures=True)
-            # Exclusive creation avoids overwriting an output created during the build.
-            import shutil
-            with signed.open('rb') as src, args.output.open('xb') as dst:
-                shutil.copyfileobj(src, dst, 1024*1024)
+            publish_apk(signed, args.output)
         print('Experimental display-mode APK written. ARMv7 is unchanged; artwork limitations remain.')
         return 0
     except (PatchError, OSError, zipfile.BadZipFile, ValueError, KeyError) as exc:
