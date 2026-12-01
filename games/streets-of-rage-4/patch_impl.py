@@ -741,7 +741,7 @@ class _XamarinStore:
         if len(block) < _XALZ_HEADER.size:
             raise PatchError(f"{name}: truncated XALZ block")
         magic, descriptor_index, raw_size = _XALZ_HEADER.unpack_from(block)
-        if magic != _XALZ_MAGIC or descriptor_index != entry.index or not raw_size:
+        if magic != _XALZ_MAGIC or descriptor_index != entry.index or not 0 < raw_size <= 256 * 1024**2:
             raise PatchError(f"{name}: unsupported XALZ header")
         try:
             raw = lz4.block.decompress(
@@ -1119,6 +1119,11 @@ def _optional_float(value: Any) -> float | None:
         return None
 
 
+# These audited inputs are self-contained MP4s. Pin the demuxer and local
+# transport so untrusted filenames or media contents cannot select a network input.
+_MP4_INPUT_OPTIONS = ("-protocol_whitelist", "file", "-f", "mov", "-enable_drefs", "0")
+
+
 def _probe_video(path: Path) -> _VideoInfo:
     command = [
         _media_tool("ffprobe"),
@@ -1131,6 +1136,7 @@ def _probe_video(path: Path) -> _VideoInfo:
         ),
         "-of",
         "json",
+        *_MP4_INPUT_OPTIONS,
         str(path),
     ]
     completed = subprocess.run(
@@ -1202,6 +1208,7 @@ def _video_command(source: Path, output: Path, executable: str | None = None) ->
         "error",
         "-nostdin",
         "-y",
+        *_MP4_INPUT_OPTIONS,
         "-i",
         str(source),
         "-map",

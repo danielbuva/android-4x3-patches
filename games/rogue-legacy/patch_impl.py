@@ -1088,6 +1088,8 @@ def _assembly_from_store(
     if stored[:4] != b"XALZ":
         raise PatchError("managed assembly is not XALZ-compressed")
     mapping_index, uncompressed_size = struct.unpack_from("<II", stored, 4)
+    if not 0 < uncompressed_size <= 256 * 1024**2:
+        raise PatchError("XALZ assembly exceeds the 256 MiB decoding limit")
     try:
         import lz4.block
 

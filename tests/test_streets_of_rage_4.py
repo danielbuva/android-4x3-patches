@@ -413,6 +413,9 @@ def test_sor4_video_states_and_recipe_use_a_proportional_center_crop() -> None:
     assert module._video_state(module._VideoInfo(width=1024, **common)) == "unsupported"
 
     command = module._video_command(Path("source.mp4"), Path("output.mp4"), "ffmpeg")
+    assert command[command.index("-protocol_whitelist") + 1] == "file"
+    assert command[command.index("-f") + 1] == "mov"
+    assert command[command.index("-enable_drefs") + 1] == "0"
     assert "crop=960:720:160:0,setsar=1" in command
     assert command[command.index("-c:a") + 1] == "copy"
     assert command[command.index("-threads:v") + 1] == "1"
