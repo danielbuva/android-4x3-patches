@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .errors import PatchError
 from .gamemaker import find_undertale_mod_cli
-from .signing import _state_dir, find_android_tool
+from .signing import _state_dir, find_android_tool, find_java_tool
 
 SDK = "https://developer.android.com/tools/releases/build-tools"
 JDK = "https://adoptium.net/temurin/releases/"
@@ -82,7 +82,7 @@ def require_gdre():
 
 
 def _sdk(name):
-    guidance = 'Install Android SDK Build Tools 36.0.0 with SDK Manager and set ANDROID_HOME to the SDK.'
+    guidance = 'Install Android SDK Build Tools 36.0.0 with SDK Manager and set ANDROID_HOME to the SDK. Put the current build-tools version directory ahead of older tools on PATH.'
     try:
         executable = find_android_tool(name)
     except PatchError as exc:
@@ -93,7 +93,7 @@ def _sdk(name):
         ready = "-P" in output
         needed = "16 KiB alignment (-P)"
     else:
-        java = shutil.which("java")
+        java = find_java_tool("java")
         if executable.suffix.lower() == ".bat":
             command = [java or "java", "-jar", str(executable.parent / "lib/apksigner.jar")]
         else:
@@ -109,7 +109,7 @@ def _tool(key):
     if key in {"zipalign", "apksigner"}:
         return _sdk(key)
     if key in {"java", "keytool"}:
-        path = shutil.which(key)
+        path = find_java_tool(key)
         code, output = _probe([path, "-version" if key == "java" else "-help"]) if path else (-1, "")
         ready = code == 0
         detail = str(path or "Missing from PATH")
@@ -120,7 +120,7 @@ def _tool(key):
             if match:
                 detail += " (" + match[1] + ")"
         return _row(key, key, ready, detail,
-                    "Install a JDK (17 tested) and place its bin directory on PATH.", JDK)
+                    "Install a JDK (17 tested) and set JAVA_HOME or place its bin directory on PATH.", JDK)
     if key == "undertalemodcli":
         path = find_undertale_mod_cli()
         return _row(key, "UndertaleModCli", path, str(path or "CLI not found"),
