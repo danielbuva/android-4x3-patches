@@ -41,6 +41,22 @@ The integration test uses the public CLI, a temporary local signing identity, re
 
 The [example adapter](../games/demo-field-survey/README.md) documents the target grammar and authoring contract. The demo demonstrates a fixed orthographic camera window and HUD anchor. Commercial adapters have separate evidence for their native code, game logic, UI and gameplay behavior.
 
+## Inspect the captured pixels
+
+Download the original Android screenshots at full resolution. Both are 1280×960. The center strip from y=240 through y=719 is identical across all RGB channels. The different sky, foreground and HUD are visible outside that strip. [Original APK frame](../docs/media/demo-android-before.png) · [Patched APK frame](../docs/media/demo-android-after.png)
+
+To repeat the comparison using Pillow from the repository root:
+
+```python
+from PIL import Image, ImageChops
+
+before = Image.open("docs/media/demo-android-before.png").convert("RGB")
+after = Image.open("docs/media/demo-android-after.png").convert("RGB")
+assert before.size == after.size == (1280, 960)
+center = (0, 240, 1280, 720)
+assert ImageChops.difference(before.crop(center), after.crop(center)).getbbox() is None
+```
+
 ## Reproduce the Android comparison
 
 Use a fresh disposable AOSP emulator configured for a 960 × 1280 display at 160 dpi. The app requests landscape. The example below uses a POSIX shell and addresses one explicitly selected emulator. Set `FIELD_SURVEY_EMULATOR` to its serial from `adb devices`. Run the following commands only after the property check prints `1` and the package check produces no path.

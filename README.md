@@ -18,6 +18,8 @@ Use `python3` on Unix or `py -3` on Windows if that is how your Python is instal
 
 <img src="docs/media/desktop.png" width="579" alt="Native macOS patch utility with Field Survey selected, camera and HUD targets recognized, and a separate output destination">
 
+The window appeared in **242 ms** on the measured M2 Pro. Idle RSS was **104.8 MiB**, including the Python interpreter and Tk. [Method, empty-window baseline and build measurements](docs/benchmarks.md)
+
 ### Useful commands
 
 ```sh
