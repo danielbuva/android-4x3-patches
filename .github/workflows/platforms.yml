@@ -28,6 +28,11 @@ jobs:
           packages: platform-tools
       - name: Install Android tools for signing and rebuilding the demo
         run: sdkmanager "build-tools;36.0.0" "platforms;android-36"
+      - name: Install macOS video tools
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: brew list --versions ffmpeg >/dev/null || brew install ffmpeg
       - name: Install Windows video tools
         if: runner.os == 'Windows'
         run: choco install ffmpeg --yes --no-progress
