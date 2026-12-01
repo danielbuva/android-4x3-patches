@@ -24,4 +24,4 @@ A future standalone macOS application would need a Developer ID signing identity
 
 ## Refresh test dependencies
 
-CI constrains direct and transitive Python packages for the three test hosts. After changing a direct pin, regenerate the CI constraints with `uv pip compile --python-version 3.11 --universal --no-header --no-annotate -o .github/ci-constraints.txt requirements-dev.txt` and review the diff. The audit job checks the resolved Linux packages and the optional file-drop wheel against current advisories. It also runs the pinned Gitleaks binary after verifying its upstream SHA-256.
+CI verifies PyPI artifact hashes for the locked direct and transitive test packages. After changing a direct pin, regenerate the test lock with `uv pip compile --python-version 3.11 --universal --no-header --no-annotate --generate-hashes -o .github/ci-lock.txt requirements-dev.txt` and review the diff. The audit job checks the resolved Linux packages and the optional file-drop wheel against current advisories. It also runs the pinned Gitleaks binary after verifying its upstream SHA-256.

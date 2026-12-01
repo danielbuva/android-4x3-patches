@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
+          cache-dependency-path: .github/ci-lock.txt
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
@@ -34,7 +35,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes ffmpeg xvfb xauth
       - name: Install Python test dependencies
-        run: python -m pip install -c .github/ci-constraints.txt -r requirements-dev.txt
+        run: python -m pip install --require-hashes -r .github/ci-lock.txt
       - name: Install checksum-verified native GDRE Tools
         run: python tools/ci_install_gdre.py
       - name: Run synthetic suite on Linux
@@ -74,7 +75,7 @@ jobs:
       - name: Check resolved Python packages against current advisories
         run: |
           python -m pip install pip-audit==2.10.1
-          pip-audit --strict --no-deps --disable-pip -r .github/ci-constraints.txt
+          pip-audit --strict --no-deps --disable-pip -r .github/ci-lock.txt
           pip-audit --strict --no-deps --disable-pip -r requirements-drop.txt
       - name: Scan repository history for exposed credentials
         run: |
