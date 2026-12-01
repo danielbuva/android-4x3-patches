@@ -8,6 +8,8 @@ The common reader checks classic ZIP metadata before CRC verification and target
 
 The extractor creates regular files exclusively under a private work directory, validates portable paths and only extracts the adapter's configured members. Every full compatibility check streams the input through CRC validation, including unrelated members. Adapters can require additional space and memory for decoded assets. Third-party Unity, GameMaker, video and other parsers execute with the current user's permissions. For unfamiliar APKs, use an isolated account or disposable offline VM with disk and memory limits.
 
+Each GameMaker structural or patch script gets up to 30 minutes. UndertaleModCli receives closed standard input and the patcher retains only the last 8 KiB of each output stream in memory. A timeout stops the tool and aborts the patch.
+
 A signed build fingerprints the original non-signature members during the input integrity pass. The expected output starts with the input fingerprints. The repacker accounts for the adapter's replacement streams, declared optional-plan transformations, removals, and renames. Before publication the orchestrator compares every resulting member name, compression method and decompressed SHA-256 against this expected set. It also verifies the package and version, runs the game-specific probe on the rebuilt target bytes, checks alignment, and asks Android's signer to verify the signature. The unsigned path uses the same content and alignment checks. Actual camera behavior, controls, rendering and save compatibility require gameplay testing.
 
 ## Publication and interruption

@@ -34,7 +34,11 @@ def run_undertale_script(
     script: Path,
     output: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    """Run one structural script with all output captured for deterministic CLI use."""
+    """Run one structural script with noninteractive input and bounded diagnostics."""
+
+    # Keep asyncio off the startup path for the GUI and non-GameMaker games.
+    import asyncio
+    from ._undertale_process import run_command
 
     command = [
         str(executable),
@@ -45,15 +49,7 @@ def run_undertale_script(
     ]
     if output is not None:
         command.extend(("--output", str(output)))
-    return subprocess.run(
-        command,
-        cwd=executable.parent,
-        check=False,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+    return asyncio.run(run_command(command, executable.parent))
 
 
 def undertale_failure(result: subprocess.CompletedProcess[str]) -> str:
