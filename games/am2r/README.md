@@ -1,5 +1,7 @@
 # AM2R
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-am2r)
+
 - Package: `com.lojical.AM2R`
 - Engine: GameMaker Studio YYC
 - Tested build: `1.5.2` (version code `1005012`)

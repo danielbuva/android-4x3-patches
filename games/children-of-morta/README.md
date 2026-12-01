@@ -1,5 +1,7 @@
 # Children of Morta
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-children-of-morta)
+
 - Package: `com.playdigious.childrenofmorta`
 - Engine: Unity IL2CPP
 - Tested build: `1.1.4` (version code `41`, ARM64)

@@ -1,12 +1,41 @@
 {
   "id": "skate-3",
   "display_name": "Skate 3 Mobile",
-  "package_names": ["chat.buku.skate3"],
+  "package_names": [
+    "chat.buku.skate3"
+  ],
   "engine": "native ARM64 static recompilation / rexglue",
   "status": "verified",
   "output_name": "Skate3-Mobile-4x3.apk",
-  "tested_versions": ["2.1.0 (20100)"],
-  "required_entries": ["lib/arm64-v8a/libskate3.so", "classes.dex", "lib/arm64-v8a/librexruntime.so"],
-  "preferred_entries": ["lib/*/libskate3.so", "lib/*/librexruntime.so"],
-  "entry_globs": ["lib/*/libskate3.so", "lib/*/librexruntime.so"]
+  "tested_versions": [
+    "2.1.0 (20100)"
+  ],
+  "required_entries": [
+    "lib/arm64-v8a/libskate3.so",
+    "classes.dex",
+    "lib/arm64-v8a/librexruntime.so"
+  ],
+  "preferred_entries": [
+    "lib/*/libskate3.so",
+    "lib/*/librexruntime.so"
+  ],
+  "entry_globs": [
+    "lib/*/libskate3.so",
+    "lib/*/librexruntime.so"
+  ],
+  "features": [
+    "Vertically expanded projection and culling, proportional HUD, larger dialogs and keyboard placement",
+    "Detach the Android touch overlay; use a physical controller",
+    "Adjust the intro recovery timeout and restrict the movie-skip shortcut to Start"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "The historical public-command reproduction passed signing and all 24 native and DEX checks. The owner accepted a 16:9/4:3 gameplay comparison and confirmed the name-entry dialog above the keyboard.",
+  "known_limitations": [
+    "The off-canvas sign-up action and fixed-aspect pre-rendered assets need further layout work.",
+    "Use a physical controller. The adapter detaches the Android touch overlay."
+  ]
 }

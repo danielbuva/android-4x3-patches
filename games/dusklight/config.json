@@ -24,7 +24,19 @@
   "compatibility": {
     "strategy": "semantic matching of the three required 4:3 config values inside assets/data1; unrelated config values, archive members, runtime, manifest, and overlay bytes are advisory and preserved",
     "version_is_advisory": true,
-    "whole_apk_hash_required": false,
-    "visual_verification": "pending"
-  }
+    "whole_apk_hash_required": false
+  },
+  "features": [
+    "Aurora aspect fit, GameCube menu scaling and cutscene presentation",
+    "Normalize the known inner disc filename and config path together when both match"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The later verification update records a physical test. Synthetic cases exercise the nested config, optional filename normalization and protected runtime guards.",
+  "known_limitations": [
+    "Rebuilding the nested disc archive needs additional temporary storage.",
+    "Recognized source-named JNI libraries are preserved for startup."
+  ]
 }

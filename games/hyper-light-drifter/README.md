@@ -1,5 +1,7 @@
 # Hyper Light Drifter
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-hyper-light-drifter)
+
 - Android **1.1.99 (1001099)**, package `com.abylight.HyperLightDrifter`.
 - **ARM64 Android devices only.** The ARMv7 runtime is not patched or supported.
 - Target: **1280×960, 4:3**.

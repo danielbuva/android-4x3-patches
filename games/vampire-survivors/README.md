@@ -1,5 +1,7 @@
 # Vampire Survivors
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-vampire-survivors)
+
 - Package: `com.poncle.vampiresurvivors`
 - Engine: Unity IL2CPP (AArch64)
 - Tested build: `1.15.115` (version code `64958511`)

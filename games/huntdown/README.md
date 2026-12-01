@@ -1,5 +1,7 @@
 # Huntdown
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-huntdown)
+
 - Package: `com.coffeestain.huntdown`
 - Engine: Unity IL2CPP
 - Tested build: `0.1` (version code `200040`, source build `b200040`), ARM64

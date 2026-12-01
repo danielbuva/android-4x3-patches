@@ -1,5 +1,7 @@
 # Shin Chan: Shiro & Coal Town
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-shin-chan)
+
 - Package: `com.crunchyroll.gv.shinchanshiroandcoal.game`
 - Engine: Unity IL2CPP
 - Tested build: Android `1.0.2` (`11`), `arm64-v8a`

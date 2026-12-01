@@ -1,5 +1,7 @@
 # Afterimage
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-afterimage)
+
 - Package: `com.aurogon.Afterimage`
 - Audited Android build: **1.0.4 (50), ARM64, Unreal Engine 4.27.2**
 - Target: **1280×960 (4:3)**
@@ -117,7 +119,7 @@ Unfamiliar, ambiguous, sparse, or conflicting theme definitions are rejected.
 
 The shared `--install-adopted` option streams the signed APK onto an already
 adopted SD card and verifies APK, private app data, and primary shared-storage
-placement. See [adopted storage instructions](../../README.md#optional-adopted-sd-storage).
+placement. See [adopted storage instructions](../../PATCHING_GUIDE.md#installation).
 It does not uninstall an existing differently signed copy or migrate storage.
 No device identity or volume path is embedded in the APK or patch.
 

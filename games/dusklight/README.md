@@ -1,5 +1,7 @@
 # Dusklight
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-dusklight)
+
 - Package: `dev.twilitrealm.dusk`
 - Engine: native SDL/Aurora
 - Tested build: `1.4.1` (version code `10401000`)

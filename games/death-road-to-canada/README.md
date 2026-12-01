@@ -1,5 +1,7 @@
 # Death Road to Canada
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-death-road-to-canada)
+
 - Package: `com.noodlecake.drtc`
 - Engine: Deathforth / SDL2
 - Tested build: `1.8.2` (version code `57`)

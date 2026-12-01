@@ -42,5 +42,17 @@
       "Billing, Play Pass, cloud features, Play Games, EOS, and Firebase Remote Config are retained.",
       "Source-specific branding cleanup remains optional and framework-owned."
     ]
-  }
+  },
+  "dependencies": [
+    "unitypy",
+    "pillow"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "Structural target tests and development-output checks are recorded. The later maintainer update records physical testing without a scene-by-scene log.",
+  "known_limitations": [
+    "The ARM64 library, splash and Unity object cohorts must match the audited shapes."
+  ]
 }

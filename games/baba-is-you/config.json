@@ -22,5 +22,11 @@
   ],
   "known_limitations": [
     "The rendered game remains shifted and cropped at the right edge."
-  ]
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "A signed test build cold-launched at 1280×960. Device testing found the view shifted and the right edge cropped."
 }

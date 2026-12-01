@@ -1,5 +1,7 @@
 # Advent Neon
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-advent-neon)
+
 - Package: `com.CryoGX.adventneonunofficialandroidportbyplayer1444`
 - Engine: GameMaker Studio 2 VM (Undertale bytecode 17)
 - Tested build: `1.0.0` (version code `1000000`)

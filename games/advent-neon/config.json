@@ -34,7 +34,6 @@
     "shared optional APKVision branding cleanup"
   ],
   "known_limitations": [
-    "The result is structurally verified but has not yet been visually verified on a device.",
     "Previously unauthored vertical world/background space, particles, cinematics, or encounter framing may need follow-up adjustments.",
     "The visual mobile-control overlay is intentionally hidden; this does not add new controller mappings."
   ],
@@ -43,11 +42,19 @@
     "version_is_advisory": true,
     "whole_apk_hash_required": false,
     "branding_cleanup_required": false,
-    "structural_verification": "complete",
-    "visual_verification": "pending",
     "notes": [
       "The tested source was verified with UndertaleModCli 0.9.2.0.",
       "APKVision cleanup remains optional and is handled by the shared framework."
     ]
-  }
+  },
+  "dependencies": [
+    "pillow",
+    "undertalemodcli"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "The public workflow reproduced a signed output, installed it on adopted storage and cold-launched it. The maintainer later recorded physical 4:3 testing. Per-scene results beyond launch are not enumerated."
 }

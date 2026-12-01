@@ -28,5 +28,14 @@
     "strategy": "package identity, required entries, contextual AArch64 instructions, and semantic Unity object relationships",
     "whole_apk_hash_required": false,
     "branding_cleanup_required": false
-  }
+  },
+  "dependencies": [
+    "unitypy"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded a physical presentation check and archived patched-state recognition. The AArch64 camera probe also requires an executable mapping.",
+  "known_limitations": []
 }

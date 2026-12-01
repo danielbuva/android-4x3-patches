@@ -19,5 +19,16 @@
     "Adaptive centered output viewport without stretching",
     "Expanded mobile GUI height",
     "Expanded darkness and lighting compositor surfaces"
+  ],
+  "dependencies": [
+    "undertalemodcli"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded archived patched-state recognition and a physical presentation check for the tested GameMaker build.",
+  "known_limitations": [
+    "The module requires the audited GameMaker project and bytecode version."
   ]
 }

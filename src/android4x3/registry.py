@@ -12,6 +12,14 @@ from types import ModuleType
 from .errors import PatchError
 
 
+EVIDENCE_LABELS = {
+    "physical": "Device-tested",
+    "reproduction": "Signed reproduction",
+    "structural": "Structurally verified",
+    "target-detected": "Target detected, awaiting device test",
+}
+
+
 @dataclasses.dataclass(frozen=True)
 class GameConfig:
     id: str
@@ -25,6 +33,18 @@ class GameConfig:
     preferred_entries: tuple[str, ...]
     entry_globs: tuple[str, ...]
     directory: Path
+    kind: str = "game"
+    evidence: tuple[str, ...] = ()
+    evidence_note: str = ""
+    features: tuple[str, ...] = ()
+    limitations: tuple[str, ...] = ()
+    dependencies: tuple[str, ...] = ()
+
+    @property
+    def evidence_label(self) -> str:
+        level = next((label for key, label in EVIDENCE_LABELS.items() if key in self.evidence),
+                     "Evidence not recorded")
+        return f"Experimental · {level}" if self.experimental else level
 
     @property
     def experimental(self) -> bool:
@@ -38,6 +58,35 @@ class Registry:
         self.by_package: dict[str, GameConfig] = {}
         self.by_id: dict[str, GameConfig] = {}
         self._load()
+        self.observations = self._load_observations()
+
+    def _load_observations(self) -> tuple[dict, ...]:
+        path = self.games_dir / "observations.json"
+        if not path.exists():
+            return ()
+        try:
+            records = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise PatchError(f"cannot load {path}: {exc}") from exc
+        if not isinstance(records, list):
+            raise PatchError(f"{path}: expected a list of unregistered titles")
+        ids = set(self.by_id)
+        packages = set(self.by_package)
+        for item in records:
+            if not isinstance(item, dict) or item.get("status") not in ("native", "unsupported"):
+                raise PatchError(f"{path}: invalid observation status")
+            for field in ("id", "display_name", "note"):
+                if not isinstance(item.get(field), str) or not item[field].strip():
+                    raise PatchError(f"{path}: missing observation {field}")
+            if item["id"] in ids:
+                raise PatchError(f"{path}: duplicate title {item['id']}")
+            ids.add(item["id"])
+            self._coerce_string_list(path, item.get("tested_versions"), "tested_versions", allow_empty=True)
+            for package in self._coerce_string_list(path, item.get("package_names"), "package_names", allow_empty=True):
+                if package in packages:
+                    raise PatchError(f"{path}: duplicate observed package {package}")
+                packages.add(package)
+        return tuple(records)
 
     def _coerce_status(self, raw: dict, config_path: Path, game_id: str) -> str:
         status = raw.get("status")
@@ -140,6 +189,18 @@ class Registry:
                 tested = ["unknown"]
             status = self._coerce_status(raw, config_path, game_id)
             output_name = self._coerce_output_name(config_path, raw.get("output_name"), game_id)
+            metadata = {
+                key: self._coerce_string_list(config_path, raw.get(key, []), key, allow_empty=True)
+                for key in ("features", "known_limitations", "dependencies", "evidence")
+            }
+            kind = raw.get("kind", "game")
+            if kind not in ("game", "demo"):
+                raise PatchError(f"{config_path}: kind must be game or demo")
+            if set(metadata["evidence"]) - EVIDENCE_LABELS.keys():
+                raise PatchError(f"{config_path}: unrecognized evidence level")
+            evidence_note = raw.get("evidence_note", "")
+            if not isinstance(evidence_note, str) or (metadata["evidence"] and not evidence_note.strip()):
+                raise PatchError(f"{config_path}: evidence requires a descriptive evidence_note")
             config = GameConfig(
                 id=game_id,
                 display_name=str(raw.get("display_name") or game_id),
@@ -159,6 +220,12 @@ class Registry:
                 preferred_entries=tuple(str(item) for item in raw.get("preferred_entries", [])),
                 entry_globs=tuple(str(item) for item in raw.get("entry_globs", [])),
                 directory=config_path.parent,
+                kind=kind,
+                features=metadata["features"],
+                limitations=metadata["known_limitations"],
+                dependencies=metadata["dependencies"],
+                evidence=metadata["evidence"],
+                evidence_note=evidence_note.strip(),
             )
             if game_id in self.by_id:
                 raise PatchError(f"duplicate game id: {game_id}")

@@ -1,5 +1,7 @@
 # Skul: The Hero Slayer
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-skul)
+
 - Package: `com.playdigious.skul`
 - Engine: Unity IL2CPP
 - Tested build: `1.0.13 (66)`

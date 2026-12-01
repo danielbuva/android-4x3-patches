@@ -64,5 +64,16 @@
       "APKVision cleanup remains optional and is handled by the shared framework.",
       "FirebaseApp/provider initialization, Remote Config, billing, cloud saves, Play Games, EOS, More Games, and support components are preserved."
     ]
-  }
+  },
+  "dependencies": [
+    "lz4",
+    "ffprobe",
+    "ffmpeg"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "A public-command reproduction reached signed post-state across managed, bigfile and 17 video targets. Gameplay and filler removal were inspected at 1280×960. A subsequent nested-canvas and stage-map update passed signed post-state, installation and cold launch."
 }

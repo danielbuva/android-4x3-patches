@@ -40,5 +40,16 @@
       "A reported 48-pixel black strip was Android's visible status-bar inset; a cold launch restored and retained the full 1280x960 surface, so no renderer workaround is applied.",
       "Play Games and license checks are preserved; source-specific branding remains framework-owned."
     ]
-  }
+  },
+  "dependencies": [
+    "pillow"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The historical record includes a 4:3 check and a device comparison of idle, analog and D-pad selection behavior. A cold launch restored the expected Android surface.",
+  "known_limitations": [
+    "Only audited ARM64 and ARMv7 renderer binaries are recognized."
+  ]
 }

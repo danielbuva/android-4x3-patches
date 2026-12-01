@@ -29,7 +29,6 @@
     "recognized distributor-injected player preferences and extractor removed opportunistically"
   ],
   "known_limitations": [
-    "The 4:3 result is structurally verified but has not yet been visually verified on the target device.",
     "The target Android surface must actually be 4:3 for the computed 320x240 view and zero offsets."
   ],
   "compatibility": {
@@ -41,5 +40,10 @@
       "The shared optional branding cleanup remains responsible for recognized APKVision runtime wrappers.",
       "Billing, purchases, cloud saves, platform authentication, achievements, and Play Games are preserved."
     ]
-  }
+  },
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded physical 4:3 testing on the audited build. Synthetic tests exercise original and patched renderer targets, DEX and optional source-specific data."
 }

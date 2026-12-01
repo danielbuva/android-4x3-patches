@@ -36,5 +36,19 @@
     "strategy": "runtime-selected semantic Unity hierarchy plus managed methods or unique contextual native constants",
     "version_is_advisory": true,
     "whole_apk_hash_required": false
-  }
+  },
+  "dependencies": [
+    "unitypy",
+    "dnfile-mono",
+    "dncil-mono"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "The Mono 1.3.0.0 public build was reproduced and tested through setup, opening gameplay and inventory on a 1280×960 device. The maintainer confirms the off-screen rooms reported in #3 were subsequently fixed. The report does not identify the affected port or fixing revision.",
+  "known_limitations": [
+    "Room-level acceptance of other builds remains unverified. The historical issue #3 was fixed according to the maintainer."
+  ]
 }

@@ -26,5 +26,14 @@
     "strategy": "package identity, required entries, semantic Unity component relationships, and contextual AArch64 instructions",
     "whole_apk_hash_required": false,
     "branding_cleanup_required": false
-  }
+  },
+  "dependencies": [
+    "unitypy"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded a physical presentation check on the development build and recognition of the archived patched state.",
+  "known_limitations": []
 }

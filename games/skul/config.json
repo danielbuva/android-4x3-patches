@@ -23,5 +23,14 @@
     "strategy": "semantic GameBase object names, component layouts, and field values",
     "version_is_advisory": true,
     "whole_apk_hash_required": false
-  }
+  },
+  "dependencies": [
+    "unitypy"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded a physical presentation check on the development build and recognition of the archived patched state.",
+  "known_limitations": []
 }
