@@ -18,7 +18,7 @@ python patch.py --check --json "Your Game.apk"
 python patch.py --output "output/My Game 4x3.apk" "Your Game.apk"
 ```
 
-The existing `patch.sh`, `patch.ps1` and `patch.bat` launchers take the same arguments. Work can take several minutes and several times the input size in temporary storage. The default CLI output is under the current directory's `output/` folder. Use a new destination. CLI `--force` permits replacement of an existing output. The source APK remains protected.
+The existing `patch.sh`, `patch.ps1` and `patch.bat` launchers take the same arguments. Work can take several minutes and several times the input size in temporary storage. The default CLI output is under the current directory's `output/` folder. Use a new destination, or pass `--force` on the CLI to replace an existing output. The source APK remains protected.
 
 An **original** target can be patched. **Patched** means the required changes are already present. **Unsupported** or **ambiguous** means the adapter cannot apply its transformation safely. For an experimental module, read its game guide and accept the prompt or add `--allow-experimental`. That flag preserves all target guards. Recheck a signed result independently with `python patch.py --check --json "output/My Game 4x3.apk"`.
 

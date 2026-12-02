@@ -33,11 +33,11 @@ python patch.py --list-games --json
 
 A package name selects a candidate patch. Each adapter checks the relevant resource identity, instruction context or audited binary revision. Missing and ambiguous required targets stop the build. The pipeline aligns and signs a separate APK, checks its contents and re-runs the adapter on the finished file.
 
-**Start with the [compatibility registry](docs/compatibility.md)** for per-build evidence, limitations, experimental patches and games that already support 4:3. The registry separates device observations from structural checks and clean-to-signed reproduction. Historical gameplay observations apply to the reported build and scenes. The maintainer confirms the Hollow Knight rooms reported off-screen have been fixed. [Verification record](VERIFICATION.md) · [Hollow Knight field report](https://github.com/danielbuva/android-4x3-patches/issues/3)
+**Start with the [compatibility registry](docs/compatibility.md)** for per-build evidence, limitations, experimental patches and games that already support 4:3. The registry separates device observations from structural checks and clean-to-signed reproduction. Historical gameplay observations apply to the reported build and scenes. The maintainer has confirmed a fix for the Hollow Knight rooms reported as off-screen. [Verification record](VERIFICATION.md) · [Hollow Knight field report](https://github.com/danielbuva/android-4x3-patches/issues/3)
 
 Recognized inputs can also receive intentional, silent changes to source branding, startup, advertising, analytics or controls. The applicable changes depend on the adapter and input. [Patch behavior by game](docs/patch-behavior.md)
 
-Commercial games require your own lawfully obtained standalone or merged APK. The workflow operates locally. The output uses your local signing identity. Android generally rejects it as an update to a publisher-signed installation. Back up saves before considering replacement of an installed copy. An uninstall can erase private app data.
+Commercial games require your own lawfully obtained standalone or merged APK. The workflow operates locally. The output uses your local signing identity. Android generally rejects it as an update to a publisher-signed installation. Back up saves before replacing an installed copy. An uninstall can erase private app data.
 
 ## Engineering
 

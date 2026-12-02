@@ -2,7 +2,7 @@
 
 A centered 1280×720 frame fits on a 1280×960 display with 120 unused rows above and below. Stretch it vertically and a circle becomes an ellipse. Enlarge it uniformly to fill the display and objects disappear at the sides. A game engine can instead draw a taller view at the original scale. That changes more than the framebuffer. The camera may use its dimensions for level boundaries, while menus, touch layers and culling planes each use different coordinate systems.
 
-The original Field Survey application makes the geometry visible. Both builds draw the same station, character and two beacons at the same coordinates. The patch opens the scene's vertical window and moves its lower instrument strip. The planet and supply box appear in the newly visible area. The central 1280×480 strip is pixel-identical in the two Android emulator captures. This is a controlled, two-target example. The production adapters below illustrate the additional constraints in commercial engines. [Before and after](media/demo-comparison.png) · [Demo and measurement procedure](../demo/README.md)
+The original Field Survey application makes the geometry visible. Both builds draw the same station, character and two beacons at the same coordinates. The patch opens the scene's vertical window and moves its lower instrument strip. The planet and supply box appear in the newly visible area. The central 1280×480 strip is pixel-identical in the two Android emulator captures. It is a controlled example with two targets. The production adapters below have to handle more of what commercial engines do. [Before and after](media/demo-comparison.png) · [Demo and measurement procedure](../demo/README.md)
 
 ## One pipeline, two entry points
 
@@ -65,5 +65,5 @@ The Tk front end avoids packaging a browser or server. Its process still pays th
 ## Remaining acceptance
 
 - Reproduce unfamiliar commercial builds from lawfully obtained inputs and record the exact patch revision. Recheck the problem scenes, HUD, touch, transitions and finite artwork on physical 4:3 hardware.
-- The maintainer confirmed the previously reported Hollow Knight off-screen rooms were fixed. The original report omitted the port/build. A matched release ID or an authorized same-scene capture would improve the public evidence trail.
+- The maintainer confirmed a fix for the Hollow Knight rooms previously reported as off-screen. The original report omitted the port/build. A matched release ID or an authorized same-scene capture would improve the public evidence trail.
 - Distinguish original commercial-device evidence from this change set's synthetic emulator, desktop and packaging tests. Publisher-approved real-game imagery and personal contribution attribution require the owner's confirmation.
