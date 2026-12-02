@@ -1,0 +1,4 @@
+# These bytes are packaged verbatim in the redistributable Android fixture.
+assets/*.css text eol=lf
+assets/*.html text eol=lf
+field-survey.apk binary

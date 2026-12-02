@@ -1,5 +1,7 @@
 # Sea of Stars
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-sea-of-stars)
+
 - Package: `com.playdigious.seaofstars`
 - Engine: Unity IL2CPP
 - Tested build: Android `3.0.60158` (`60158`), `arm64-v8a`

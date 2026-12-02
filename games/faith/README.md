@@ -1,5 +1,7 @@
 # FAITH: The Unholy Trinity
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-faith)
+
 This module patches the GameMaker archive at `assets/game.droid`.
 
 ## Changes

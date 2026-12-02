@@ -1,5 +1,7 @@
 # Streets of Rage 4
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-streets-of-rage-4)
+
 - Package: `com.playdigious.sor4`
 - Engine: Xamarin/.NET MonoGame
 - Tested build: `1.4.5` (version code `91`, `arm64-v8a`)

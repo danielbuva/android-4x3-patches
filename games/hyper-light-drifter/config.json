@@ -1,10 +1,30 @@
 {
   "id": "hyper-light-drifter",
   "display_name": "Hyper Light Drifter",
-  "package_names": ["com.abylight.HyperLightDrifter"],
+  "package_names": [
+    "com.abylight.HyperLightDrifter"
+  ],
   "engine": "GameMaker YYC / AArch64",
   "status": "experimental",
-  "tested_versions": ["1.1.99 (1001099), arm64-v8a"],
-  "required_entries": ["lib/arm64-v8a/libyoyo.so", "assets/assets/game.droid"],
-  "output_name": "Hyper-Light-Drifter-v1.1.99-4x3.apk"
+  "tested_versions": [
+    "1.1.99 (1001099), arm64-v8a"
+  ],
+  "required_entries": [
+    "lib/arm64-v8a/libyoyo.so",
+    "assets/assets/game.droid"
+  ],
+  "output_name": "Hyper-Light-Drifter-v1.1.99-4x3.apk",
+  "features": [
+    "480×360 camera, taller title room, menu and dialog layout",
+    "Persistent controller options and two shortened startup waits"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "The signed ARM64 transformation was reproduced. Device checks covered the expanded camera, opening gameplay, quit dialog and controller options. Several scenes still need work.",
+  "known_limitations": [
+    "Map and inventory backdrops, hallucination and campfire scenes remain incomplete. ARM64 only."
+  ]
 }

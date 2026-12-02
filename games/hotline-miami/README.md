@@ -1,5 +1,7 @@
 # Hotline Miami
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-hotline-miami)
+
 This module patches the GameMaker archive at `assets/game.droid`.
 
 ## Changes

@@ -14,6 +14,8 @@ RES_STRING_POOL_TYPE = 0x0001
 RES_XML_START_ELEMENT_TYPE = 0x0102
 TYPE_STRING = 0x03
 TYPE_INT_DEC = 0x10
+TYPE_INT_HEX = 0x11
+ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -59,7 +61,7 @@ def _chunks(data: bytes, start: int, end: int) -> Iterator[tuple[int, int, int]]
 
 
 def _string_pool(data: bytes, offset: int, chunk_size: int) -> list[str]:
-    if offset + 28 > len(data):
+    if chunk_size < 28:
         raise PatchError("truncated Android string pool")
     _, header_size, _ = struct.unpack_from("<HHI", data, offset)
     if header_size < 28:
@@ -69,12 +71,13 @@ def _string_pool(data: bytes, offset: int, chunk_size: int) -> list[str]:
     )
     offsets_start = offset + header_size
     offsets_end = offsets_start + count * 4
-    if offsets_end + style_count * 4 > offset + chunk_size:
+    if not offsets_end + style_count * 4 <= offset + strings_start <= offset + chunk_size:
         raise PatchError("invalid Android string-pool offsets")
     base = offset + strings_start
     limit = offset + chunk_size
     is_utf8 = bool(flags & 0x100)
     result: list[str] = []
+    decoded_size = 0
     for index in range(count):
         relative = struct.unpack_from("<I", data, offsets_start + index * 4)[0]
         cursor = base + relative
@@ -85,13 +88,19 @@ def _string_pool(data: bytes, offset: int, chunk_size: int) -> list[str]:
             byte_count, cursor = _u8_length(data, cursor, limit)
             if cursor + byte_count > limit:
                 raise PatchError("truncated UTF-8 Android string")
-            result.append(data[cursor : cursor + byte_count].decode("utf-8", "strict"))
+            encoding = "utf-8"
         else:
             characters, cursor = _u16_length(data, cursor, limit)
             byte_count = characters * 2
             if cursor + byte_count > limit:
                 raise PatchError("truncated UTF-16 Android string")
-            result.append(data[cursor : cursor + byte_count].decode("utf-16le", "strict"))
+            encoding = "utf-16le"
+        # Alias/overlap offsets may refer to the same serialized bytes many
+        # times. Keep total decoded work proportional to the manifest size.
+        decoded_size += byte_count
+        if decoded_size > 8 * len(data):
+            raise PatchError("Android string pool exceeds decoded size limit")
+        result.append(data[cursor : cursor + byte_count].decode(encoding, "strict"))
     return result
 
 
@@ -108,14 +117,18 @@ def parse_manifest(data: bytes) -> ManifestInfo:
         # Plain-text manifests are uncommon in APKs but useful for tests and custom builds.
         import xml.etree.ElementTree as ET
 
+        if b"<!DOCTYPE" in data:
+            raise PatchError("document type declarations are unsupported in AndroidManifest.xml")
         try:
             root = ET.fromstring(data)
         except ET.ParseError as exc:
             raise PatchError(f"invalid text AndroidManifest.xml: {exc}") from exc
+        if root.tag != "manifest":
+            raise PatchError("AndroidManifest.xml has no manifest root element")
         package = root.attrib.get("package")
         if not package:
             raise PatchError("AndroidManifest.xml has no package attribute")
-        android = "{http://schemas.android.com/apk/res/android}"
+        android = "{" + ANDROID_NAMESPACE + "}"
         raw_code = root.attrib.get(android + "versionCode")
         try:
             code = int(raw_code) if raw_code is not None else None
@@ -126,28 +139,32 @@ def parse_manifest(data: bytes) -> ManifestInfo:
     if len(data) < 8:
         raise PatchError("AndroidManifest.xml is truncated")
     root_type, header_size, root_size = struct.unpack_from("<HHI", data, 0)
-    if root_type != RES_XML_TYPE or header_size != 8 or root_size > len(data):
+    if root_type != RES_XML_TYPE or header_size != 8 or root_size != len(data):
         raise PatchError("AndroidManifest.xml is not recognized binary XML")
 
-    chunks = list(_chunks(data, 8, root_size))
-    pools = [chunk for chunk in chunks if chunk[0] == RES_STRING_POOL_TYPE]
-    if len(pools) != 1:
+    pool = None
+    for chunk in _chunks(data, 8, root_size):
+        if chunk[0] == RES_STRING_POOL_TYPE:
+            if pool is not None:
+                raise PatchError("AndroidManifest.xml must contain one string pool")
+            pool = chunk
+    if pool is None:
         raise PatchError("AndroidManifest.xml must contain one string pool")
-    _, pool_offset, pool_size = pools[0]
+    _, pool_offset, pool_size = pool
     strings = _string_pool(data, pool_offset, pool_size)
 
-    for chunk_type, offset, chunk_size in chunks:
+    for chunk_type, offset, chunk_size in _chunks(data, 8, root_size):
         if chunk_type != RES_XML_START_ELEMENT_TYPE:
             continue
         if chunk_size < 36:
             raise PatchError("truncated start element in AndroidManifest.xml")
-        name_index = struct.unpack_from("<I", data, offset + 20)[0]
-        if _string(strings, name_index) != "manifest":
-            continue
+        element_namespace, name_index = struct.unpack_from("<II", data, offset + 16)
+        if element_namespace != 0xFFFFFFFF or _string(strings, name_index) != "manifest":
+            raise PatchError("AndroidManifest.xml has no manifest root element")
         attribute_start, attribute_size, attribute_count = struct.unpack_from(
             "<HHH", data, offset + 24
         )
-        if attribute_size < 20:
+        if attribute_start < 20 or attribute_size < 20:
             raise PatchError("invalid manifest attribute size")
         first = offset + 16 + attribute_start
         attributes: dict[str, str | int] = {}
@@ -155,22 +172,29 @@ def parse_manifest(data: bytes) -> ManifestInfo:
             attr = first + index * attribute_size
             if attr + 20 > offset + chunk_size:
                 raise PatchError("truncated manifest attribute")
-            _namespace, attr_name, raw_value = struct.unpack_from("<III", data, attr)
+            ns_index, attr_name, raw_value = struct.unpack_from("<III", data, attr)
             value_size, _zero, value_type, value_data = struct.unpack_from("<HBBI", data, attr + 12)
             if value_size != 8:
                 raise PatchError("invalid typed value in AndroidManifest.xml")
             name = _string(strings, attr_name)
-            if name is None:
+            if name not in {"package", "versionName", "versionCode"}:
                 continue
+            namespace = _string(strings, ns_index)
+            if name == "package" and namespace is not None:
+                continue
+            if name != "package" and namespace not in {None, ANDROID_NAMESPACE}:
+                continue
+            if name in attributes:
+                raise PatchError(f"duplicate manifest attribute: {name}")
             raw = _string(strings, raw_value)
-            if raw is not None:
-                attributes[name] = raw
+            if value_type in (TYPE_INT_DEC, TYPE_INT_HEX):
+                attributes[name] = value_data
             elif value_type == TYPE_STRING:
                 value = _string(strings, value_data)
                 if value is not None:
                     attributes[name] = value
-            elif value_type == TYPE_INT_DEC:
-                attributes[name] = value_data
+            elif raw is not None:
+                attributes[name] = raw
         package = attributes.get("package")
         if not isinstance(package, str) or not package:
             raise PatchError("AndroidManifest.xml has no package attribute")

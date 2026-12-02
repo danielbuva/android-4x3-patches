@@ -42,5 +42,16 @@
       "The tested settings scenes embed Russian labels directly; no separate English localization payload or safe language switch was found.",
       "The shared optional branding cleanup remains responsible for recognized APKVision runtime wrappers; this source has none."
     ]
-  }
+  },
+  "dependencies": [
+    "unitypy"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded a physical 4:3 test. The settings-text revision accepts prior patched values as inputs.",
+  "known_limitations": [
+    "Settings labels are embedded in Russian in the audited build."
+  ]
 }

@@ -60,3 +60,30 @@ def test_binary_manifest_rejects_a_truncated_chunk(binary_manifest) -> None:
 
     with pytest.raises(PatchError, match="malformed chunk"):
         parse_manifest(bytes(manifest))
+
+
+def test_text_manifest_requires_manifest_root():
+    with pytest.raises(PatchError, match="root element"):
+        parse_manifest(b'<?xml version="1.0"?><application package="org.example"/>')
+
+
+def test_binary_manifest_ignores_foreign_namespace_package(binary_manifest):
+    data = bytearray(binary_manifest())
+    # The three 20-byte attributes end this fixture. Namespace the package
+    # attribute with an unrelated string from the synthetic pool.
+    struct.pack_into("<I", data, len(data) - 60, 4)
+    with pytest.raises(PatchError, match="no package attribute"):
+        parse_manifest(bytes(data))
+
+
+def test_binary_manifest_uses_typed_numeric_version_even_with_raw_value(binary_manifest):
+    data = bytearray(binary_manifest(version_code=0x100))
+    struct.pack_into("<I", data, len(data) - 12, 4)
+    data[-5] = 0x11  # hexadecimal integer
+    assert parse_manifest(bytes(data)).version_code == 0x100
+
+
+def test_text_manifest_rejects_doctype():
+    data = b'<?xml version="1.0"?><!DOCTYPE manifest><manifest package="com.example"/>'
+    with pytest.raises(PatchError, match="document type"):
+        parse_manifest(data)

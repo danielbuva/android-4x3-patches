@@ -1,7 +1,6 @@
 $ErrorActionPreference = "Stop"
 
 $Repository = Split-Path -Parent $MyInvocation.MyCommand.Path
-Set-Location $Repository
 
 $VenvPython = Join-Path $Repository ".venv\Scripts\python.exe"
 if (Test-Path $VenvPython) {

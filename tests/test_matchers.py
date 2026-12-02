@@ -37,7 +37,7 @@ def test_unity_serialized_field_matchers_recognize_original_patched_and_ambiguou
     assert skul._camera_pattern(bytes(camera) + bytes(camera)) == ("ambiguous", -1)
 
 
-def test_contextual_native_matcher_has_unique_original_and_patched_states() -> None:
+def test_contextual_native_matcher_requires_unique_executable_arm64_mapping() -> None:
     silksong = _game_module("silksong")
     method = bytearray(64)
     words = {
@@ -56,10 +56,22 @@ def test_contextual_native_matcher_has_unique_original_and_patched_states() -> N
         struct.pack_into("<I", method, offset, word)
     method[40 : 40 + len(silksong._NATIVE_CONTEXT)] = silksong._NATIVE_CONTEXT
 
-    assert silksong._native_candidates(method) == [{"offset": 0, "state": "original"}]
+    def elf_image(code, *, flags=5, machine=183):
+        image = bytearray(128 + len(code))
+        image[:7] = b"\x7fELF\x02\x01\x01"
+        struct.pack_into("<HHIQQQIHHHHHH", image, 16, 3, machine, 1, 0, 64, 0, 0,
+                         64, 56, 1, 0, 0, 0)
+        struct.pack_into("<IIQQQQQQ", image, 64, 1, flags, 128, 4096, 0, len(code), len(code), 4)
+        image[128:] = code
+        return image
+
+    assert silksong._camera_target(elf_image(method)) == {"offset": 128, "state": "original"}
+    assert silksong._camera_target(elf_image(method, flags=4))["state"] == "unsupported"
+    assert silksong._camera_target(elf_image(method, machine=62))["state"] == "unsupported"
+    assert silksong._camera_target(elf_image(method * 2))["state"] == "ambiguous"
     for offset, word in silksong._PATCHED_WORDS.items():
         struct.pack_into("<I", method, offset, word)
-    assert silksong._native_candidates(method) == [{"offset": 0, "state": "patched"}]
+    assert silksong._camera_target(elf_image(method)) == {"offset": 128, "state": "patched"}
 
 
 def test_silksong_probe_never_inspects_optional_watermark(monkeypatch) -> None:

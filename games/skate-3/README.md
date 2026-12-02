@@ -1,5 +1,7 @@
 # Skate 3 Mobile
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-skate-3)
+
 - Package: `chat.buku.skate3`
 - Tested port: Buku313 2.1.0 (version code 20100), ARM64
 - Engine: native renderer / rexglue static Xbox 360 recompilation
@@ -86,7 +88,7 @@ primary shared-storage selection. Skate 3's standard private paths hold saves,
 settings, and caches; its external app directory holds extracted game files.
 Both therefore use the adopted volume. Android itself can still retain small
 system-managed records internally. No device-specific path is embedded in the
-patch. See [installation details](../../README.md#optional-adopted-sd-storage).
+patch. See [installation details](../../PATCHING_GUIDE.md#installation).
 
 The rebuilt APK has a different signing certificate from the developer APK.
 Back up saves before replacing that installation. The optional installer never

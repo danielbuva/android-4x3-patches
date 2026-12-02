@@ -9,6 +9,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from android4x3.apk import open_archive, classic_zip_writer
+from android4x3.errors import PatchError as ArchiveError
+
+MAX_CONFIG_BYTES = 1024**2
+
 
 MANIFEST_ENTRY = "AndroidManifest.xml"
 DATA1_ENTRY = "assets/data1"
@@ -287,18 +292,29 @@ def _patch_config(data: bytes, *, clean_iso_path: bool = False) -> bytes:
     return result
 
 
+def _read_config(archive: zipfile.ZipFile) -> bytes:
+    entry = archive.getinfo(CONFIG_ENTRY)
+    if entry.file_size > MAX_CONFIG_BYTES:
+        raise PatchError("embedded config exceeds the 1 MiB limit")
+    with archive.open(entry) as member:
+        data = member.read(MAX_CONFIG_BYTES + 1)
+    if len(data) != entry.file_size:
+        raise PatchError("embedded config length disagrees with archive metadata")
+    return data
+
+
 def _data1_state(path: Path) -> tuple[str, str | None]:
     try:
-        with zipfile.ZipFile(path, "r") as archive:
+        with open_archive(path) as archive:
             names = tuple(info.filename for info in archive.infolist())
             if len(names) != len(set(names)):
                 return "unsupported", "assets/data1 has duplicate entries"
             if CONFIG_ENTRY not in names:
                 return "unsupported", f"assets/data1 is missing {CONFIG_ENTRY}"
-            config = archive.read(CONFIG_ENTRY)
+            config = _read_config(archive)
             state, detail, _decoded = _config_analysis(config)
             return state, detail
-    except (OSError, ValueError, zipfile.BadZipFile, KeyError) as exc:
+    except (OSError, ValueError, zipfile.BadZipFile, KeyError, PatchError, ArchiveError, RecursionError) as exc:
         return "unsupported", f"invalid assets/data1: {exc}"
 
 
@@ -330,38 +346,31 @@ def _clone_info(info: zipfile.ZipInfo, name: str, size: int) -> zipfile.ZipInfo:
 
 def _build_data1(source: Path, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    previous_limit = zipfile.ZIP64_LIMIT
-    try:
-        zipfile.ZIP64_LIMIT = 0xFFFFFFFE
-        with zipfile.ZipFile(source, "r") as original, zipfile.ZipFile(
-            destination, "w", allowZip64=False
-        ) as output:
-            output.comment = original.comment
-            names = {info.filename for info in original.infolist()}
-            source_config = original.read(CONFIG_ENTRY)
-            _state, _detail, decoded = _config_analysis(source_config)
-            clean_iso = (
-                SOURCE_ISO_ENTRY in names
-                and PATCHED_ISO_ENTRY not in names
-                and decoded.get("backend.isoPath") == SOURCE_CONFIG["backend.isoPath"]
-            )
-            config = _patch_config(source_config, clean_iso_path=clean_iso)
-            for info in original.infolist():
-                if clean_iso and info.filename == SOURCE_ISO_ENTRY:
-                    name, size, payload = PATCHED_ISO_ENTRY, info.file_size, None
-                elif info.filename == CONFIG_ENTRY:
-                    name, size, payload = info.filename, len(config), config
+    with open_archive(source) as original, classic_zip_writer(destination) as output:
+        output.comment = original.comment
+        names = {info.filename for info in original.infolist()}
+        source_config = _read_config(original)
+        _state, _detail, decoded = _config_analysis(source_config)
+        clean_iso = (
+            SOURCE_ISO_ENTRY in names
+            and PATCHED_ISO_ENTRY not in names
+            and decoded.get("backend.isoPath") == SOURCE_CONFIG["backend.isoPath"]
+        )
+        config = _patch_config(source_config, clean_iso_path=clean_iso)
+        for info in original.infolist():
+            if clean_iso and info.filename == SOURCE_ISO_ENTRY:
+                name, size, payload = PATCHED_ISO_ENTRY, info.file_size, None
+            elif info.filename == CONFIG_ENTRY:
+                name, size, payload = info.filename, len(config), config
+            else:
+                name, size, payload = info.filename, info.file_size, None
+            cloned = _clone_info(info, name, size)
+            with output.open(cloned, "w", force_zip64=False) as target:
+                if payload is not None:
+                    target.write(payload)
                 else:
-                    name, size, payload = info.filename, info.file_size, None
-                cloned = _clone_info(info, name, size)
-                with output.open(cloned, "w", force_zip64=False) as target:
-                    if payload is not None:
-                        target.write(payload)
-                    else:
-                        with original.open(info, "r") as input_stream:
-                            shutil.copyfileobj(input_stream, target, length=8 * 1024 * 1024)
-    finally:
-        zipfile.ZIP64_LIMIT = previous_limit
+                    with original.open(info, "r") as input_stream:
+                        shutil.copyfileobj(input_stream, target, length=1024**2)
     state, detail = _data1_state(destination)
     if state != "patched":
         raise PatchError(f"rebuilt assets/data1 verification failed: {detail or state}")

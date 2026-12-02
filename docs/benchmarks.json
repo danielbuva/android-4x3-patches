@@ -1,0 +1,64 @@
+{
+  "python": "3.11.16",
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "repeats": 5,
+  "demo_sha256": "de7db21205358e0a945be831fe68715127452c2a99d91b6417e0562e18c4b8ac",
+  "cli_list_ms": 38.61,
+  "small": {
+    "input_bytes": 10292,
+    "output_bytes": 21028,
+    "identify_ms": 0.1,
+    "check_ms": 41.8,
+    "signed_build_ms": 510.54,
+    "sampled_parent_rss_bytes": 25133056,
+    "sampled_tree_rss_bytes": 130138112,
+    "sampled_scratch_bytes": 37587,
+    "stage_ms_one_run": {
+      "check": 0.64,
+      "probe": 1.12,
+      "apply": 0.19,
+      "rebuild": 3.75,
+      "align": 19.34,
+      "sign": 432.32,
+      "verify": 11.54,
+      "publish": 1.64
+    }
+  },
+  "large": {
+    "input_bytes": 134228152,
+    "output_bytes": 134238830,
+    "identify_ms": 0.09,
+    "check_ms": 55.07,
+    "signed_build_ms": 1281.71,
+    "sampled_parent_rss_bytes": 29491200,
+    "sampled_tree_rss_bytes": 740573184,
+    "sampled_scratch_bytes": 269538211,
+    "stage_ms_one_run": {
+      "check": 71.69,
+      "probe": 1.35,
+      "apply": 0.22,
+      "rebuild": 39.41,
+      "align": 83.3,
+      "sign": 1134.82,
+      "verify": 88.48,
+      "publish": 6.37
+    },
+    "sampled_keep_work_bytes": 403766501
+  },
+  "gui": {
+    "empty_tk_mapped_ms": 164.77,
+    "empty_tk_idle_rss_bytes": 106823680,
+    "mapped_ms": 241.99,
+    "idle_rss_bytes": 109903872,
+    "tk_version": "9.0.4",
+    "small_check_ms": 222.73,
+    "small_apply_ms": 546.85
+  },
+  "distribution": {
+    "source_commit": "d03276e0699e9eecde41447ede803c5089e86251",
+    "bytes": 1155958,
+    "sha256": "22ffae3ede962d195c3740809a7598f573bdfed9637dbf41f0c4d8d6b287b451",
+    "zlib": "1.2.12",
+    "python": "3.11.16"
+  }
+}

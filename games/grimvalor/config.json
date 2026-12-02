@@ -26,7 +26,6 @@
     "game analytics initialization, queueing, sending, and update paths disabled"
   ],
   "known_limitations": [
-    "The 4:3 result is structurally verified but has not yet been visually verified on the target device.",
     "A real 4:3 Android framebuffer is required; the UI selector does not create a 4:3 viewport inside a widescreen framebuffer."
   ],
   "compatibility": {
@@ -38,5 +37,10 @@
       "The shared optional branding cleanup remains responsible for recognized APKVision runtime wrappers.",
       "Billing, purchases, cloud saves, authentication, achievements, and Play Games are preserved."
     ]
-  }
+  },
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The later maintainer update records a physical 4:3 test on the audited ARM64 build. Exact-identity native fixtures cover original, mixed and patched states."
 }

@@ -21,7 +21,22 @@
   "compatibility": {
     "strategy": "semantic project settings, camera expressions and ShaderWarmup lifecycle; GDScript bytecode 101",
     "version_is_advisory": true,
-    "whole_apk_hash_required": false,
-    "visual_verification": "pending"
-  }
+    "whole_apk_hash_required": false
+  },
+  "dependencies": [
+    "gdre"
+  ],
+  "features": [
+    "384×288 viewport, preserved camera tracking footprint, reflowed HUD and menus",
+    "Updated sparse PCK directory lengths and checksums"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "A signed developer build was installed and inspected at 1280×960 through the opening sequence, save selection, initial dialogue and 14 options rows.",
+  "known_limitations": [
+    "Device testing covered selected opening scenes and menus. Taller framing can reveal finite level bounds."
+  ]
 }

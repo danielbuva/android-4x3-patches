@@ -28,7 +28,8 @@
     "full-height pause dimmer, post-scale right-aligned proportional loading gate, bottom-docked projectile edge marker, and top-anchored extended death spotlights",
     "map and lineage touch-overlay artwork suppression without removing controller input",
     "proportional fixed 16:9 title artwork",
-    "recognized porter Telegram credit and developer-promo neutralization when present"
+    "recognized porter Telegram credit and developer-promo neutralization when present",
+    "Recognized MonoGame analog-trigger compatibility and queued-attack facing adjustments"
   ],
   "compatibility": {
     "strategy": "named-XABA-assembly-and-guarded-4:3-IL-regions; porter cleanup is optional",
@@ -40,5 +41,17 @@
       "Porter, Telegram, and promotional targets are source-specific: recognized copies are neutralized, while absent or unfamiliar copies are preserved silently.",
       "The shared optional branding cleanup remains responsible for recognized APKVision runtime wrappers."
     ]
-  }
+  },
+  "dependencies": [
+    "lz4"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "The clean reference reached the signed post-state and installed on adopted storage. The maintainer recorded physical testing of the revised layouts.",
+  "known_limitations": [
+    "Only the audited MonoGame assembly layouts are recognized."
+  ]
 }

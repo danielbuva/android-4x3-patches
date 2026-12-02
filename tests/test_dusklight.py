@@ -425,3 +425,13 @@ def test_dusklight_registry_entry_is_verified() -> None:
     assert config.package_names == ("dev.twilitrealm.dusk",)
     assert not config.experimental
     assert config.output_name == "Dusklight-v1.4.1-4x3.apk"
+
+
+def test_dusklight_bounds_nested_config_before_reading(tmp_path):
+    module = _module()
+    data = tmp_path / "assets.data"
+    with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(module.CONFIG_ENTRY, b" " * (1024**2 + 1))
+    result = module.probe({module.DATA1_ENTRY: data})
+    assert result["state"] == "unsupported"
+    assert "1 MiB" in result["detail"]

@@ -1,5 +1,7 @@
 # Blasphemous
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-blasphemous)
+
 - Package: `com.thegamekitchen.blasphemousmobile`
 - Engine: Unity IL2CPP
 - Tested build: `1.9.0 (38)`

@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from android4x3 import binary
+
 
 REQUIRED_ENTRIES = ("lib/arm64-v8a/libil2cpp.so",)
 
@@ -242,31 +244,25 @@ def _is_aarch64_elf(data: bytes) -> bool:
     return len(data) >= 20 and data[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<H", data, 18)[0] == 183
 
 
-def _instruction_hits(data: bytes, first: bytes, second: bytes) -> list[int]:
-    hits: list[int] = []
-    cursor = 0
-    while True:
-        cursor = data.find(first, cursor)
-        if cursor < 0:
-            return hits
-        if cursor % 4 == 0 and data[cursor + 8 : cursor + 12] == second:
-            hits.append(cursor)
-        cursor += 1
-
-
 def _native_state(path: Path) -> tuple[str, int]:
     data = path.read_bytes()
-    if not _is_aarch64_elf(data):
+    try:
+        ranges = binary.arm64_code_ranges(data)
+    except binary.PatchError:
         return "unsupported", -1
-    original = _instruction_hits(data, _NATIVE_OLD_A, _NATIVE_OLD_B)
-    patched = _instruction_hits(data, _NATIVE_NEW_A, _NATIVE_NEW_B)
-    if len(original) + len(patched) > 1:
-        return "ambiguous", -1
-    if original:
-        return "original", original[0]
-    if patched:
-        return "patched", patched[0]
-    return "unsupported", -1
+    hits = []
+    for segment in ranges:
+        end = segment.end
+        for state, first, second in (("original", _NATIVE_OLD_A, _NATIVE_OLD_B),
+                                     ("patched", _NATIVE_NEW_A, _NATIVE_NEW_B)):
+            offset = segment.start
+            while (offset := data.find(first, offset, end)) != -1:
+                if offset % 4 == 0 and offset + 12 <= end and data[offset+8:offset+12] == second:
+                    hits.append((state, offset))
+                    if len(hits) > 1:
+                        return "ambiguous", -1
+                offset += 1
+    return hits[0] if hits else ("unsupported", -1)
 
 
 @dataclass(frozen=True)

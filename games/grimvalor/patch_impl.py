@@ -201,6 +201,8 @@ def _find_all(data: bytes | bytearray, needle: bytes) -> list[int]:
         if offset < 0:
             return offsets
         offsets.append(offset)
+        if len(offsets) == 2:
+            return offsets
         cursor = offset + 1
 
 
@@ -248,7 +250,7 @@ def _site_state(data: bytes | bytearray, site: NativeSite) -> tuple[str, str | N
     expected = site.offset - len(site.before)
     if len(original) + len(patched) != 1:
         state = "ambiguous" if original or patched else "unsupported"
-        return state, f"complete signature count is {len(original) + len(patched)}, expected 1"
+        return state, f"complete signature is missing or non-unique (expected one)"
     actual = original[0] if original else patched[0]
     if actual != expected:
         return "unsupported", f"complete signature moved to 0x{actual:x}"

@@ -1,5 +1,7 @@
 # Hollow Knight
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-hollow-knight)
+
 - Package: `com.TeamCherry.HollowKnight`
 - Engine: Unity IL2CPP or Unity Mono, selected from APK structure
 - Tested builds: IL2CPP port revision `1.5.78.11833`; Mono port `1.3.0.0`
@@ -84,3 +86,5 @@ contains both runtime forms is rejected as ambiguous rather than guessed.
 Source-specific branding cleanup is intentionally not a required part of
 this game module. A clean or differently sourced APK can receive the 4:3
 patch without containing those optional additions.
+
+The maintainer reports that the previously reported off-screen rooms were fixed. The report does not identify its port or the fixing revision. [Historical issue #3](https://github.com/danielbuva/android-4x3-patches/issues/3)

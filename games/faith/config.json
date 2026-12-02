@@ -19,5 +19,14 @@
     "Largest centered 4:3 output viewport without stretching",
     "Persistent touch-control visibility option, hidden by default",
     "Right-side touch controls migrated into the 4:3 GUI area"
-  ]
+  ],
+  "dependencies": [
+    "undertalemodcli"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded a physical presentation check on the development build and recognition of the archived patched state.",
+  "known_limitations": []
 }

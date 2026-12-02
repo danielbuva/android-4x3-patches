@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -10,16 +9,16 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
-from android4x3.apk import extract_entries, inspect_apk, repack_with_optional_branding, verify_zip
+from android4x3.apk import extract_entries, inspect_apk, repack_apk, verify_zip
+from android4x3.output import output_path, publish_apk
 from android4x3.errors import PatchError
 from android4x3.registry import Registry
-from android4x3.signing import align_apk, sign_apk
+from android4x3.signing import align_apk, sign_apk, verify_alignment
 
 
 def build(source: Path, output: Path) -> None:
-    source, output = source.expanduser().resolve(), output.expanduser().resolve()
-    if source == output or output.exists():
-        raise PatchError("Choose a new output filename; existing files are never overwritten")
+    source = source.expanduser().resolve()
+    output = output_path(source, output)
     verify_zip(source, full=True, allow_signatures=True)
     if inspect_apk(source).package != "com.aurogon.Afterimage":
         raise PatchError("Expected an Afterimage APK")
@@ -36,16 +35,18 @@ def build(source: Path, output: Path) -> None:
         replacement = work / "resources.arsc"
         replacement.write_bytes(resources)
         unsigned, aligned, signed = (work / n for n in ("unsigned.apk", "aligned.apk", "signed.apk"))
-        repack_with_optional_branding(REPO, source, unsigned, {module.RESOURCES: replacement})
+        repack_apk(source, unsigned, {module.RESOURCES: replacement})
         verify_zip(unsigned, full=True)
         align_apk(unsigned, aligned)
         sign_apk(aligned, signed)
+        verify_alignment(signed)
+        verify_zip(signed, full=True, allow_signatures=True)
         final = extract_entries(signed, module.REQUIRED_ENTRIES, work / "verified")
         if final[module.LIBRARY].read_bytes() != entries[module.LIBRARY].read_bytes():
             raise PatchError("Original camera library changed during repacking")
         if module.focus_theme(final[module.RESOURCES].read_bytes())[0] != "patched":
             raise PatchError("Theme verification failed")
-        os.replace(signed, output)
+        publish_apk(signed, output)
     print(f"Verified original-aspect APK: {output}")
 
 

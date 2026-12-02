@@ -38,5 +38,14 @@
       "Addressables bundles are selected by component types, GameObject names, and neighboring serialized values rather than hashed bundle filename or PathID.",
       "Source-specific branding cleanup is optional and handled by the shared framework."
     ]
-  }
+  },
+  "dependencies": [
+    "unitypy"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded a physical presentation check on the development build and recognition of the archived patched state.",
+  "known_limitations": []
 }

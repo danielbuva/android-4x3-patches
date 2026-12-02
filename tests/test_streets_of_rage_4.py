@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import shutil
 import struct
 import subprocess
@@ -413,6 +414,9 @@ def test_sor4_video_states_and_recipe_use_a_proportional_center_crop() -> None:
     assert module._video_state(module._VideoInfo(width=1024, **common)) == "unsupported"
 
     command = module._video_command(Path("source.mp4"), Path("output.mp4"), "ffmpeg")
+    assert command[command.index("-protocol_whitelist") + 1] == "file"
+    assert command[command.index("-f") + 1] == "mov"
+    assert command[command.index("-enable_drefs") + 1] == "0"
     assert "crop=960:720:160:0,setsar=1" in command
     assert command[command.index("-c:a") + 1] == "copy"
     assert command[command.index("-threads:v") + 1] == "1"
@@ -433,8 +437,11 @@ def _ffmpeg_with_x264() -> bool:
     return completed.returncode == 0 and "libx264" in completed.stdout
 
 
-@pytest.mark.skipif(not _ffmpeg_with_x264(), reason="ffmpeg/libx264 is not available")
 def test_sor4_video_transform_is_deterministic_on_a_synthetic_clip(tmp_path: Path) -> None:
+    if not _ffmpeg_with_x264():
+        if os.environ.get("ANDROID4X3_REQUIRE_NATIVE_TESTS"):
+            pytest.fail("Native CI requires FFmpeg, ffprobe and the libx264 encoder")
+        pytest.skip("ffmpeg/libx264 is not available")
     module = _module()
     source = tmp_path / "synthetic-source.mp4"
     first = tmp_path / "synthetic-first.mp4"

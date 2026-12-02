@@ -1,0 +1,16 @@
+{
+  "id": "demo-field-survey",
+  "display_name": "Field Survey (demo)",
+  "kind": "demo",
+  "package_names": ["org.android4x3.fieldsurvey"],
+  "engine": "Android WebView / SVG",
+  "status": "verified",
+  "evidence": ["reproduction", "structural"],
+  "evidence_note": "The signed original and rebuilt 1.0 APKs ran on an Android 15 AOSP ARM64 emulator. The 1280×960 pixel comparison and reproduction instructions are in demo/README.md.",
+  "dependencies": [],
+  "features": ["Preserve a 640-unit horizontal view, extend vertical coverage from 360 to 480 units and re-anchor the lower HUD."],
+  "known_limitations": ["This static scene demonstrates a fixed 4:3 surface. Physical handheld gameplay is untested."],
+  "tested_versions": ["1.0 (1)"],
+  "output_name": "field-survey-4x3.apk",
+  "required_entries": ["assets/viewport.css"]
+}

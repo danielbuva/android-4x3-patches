@@ -41,5 +41,14 @@
       "The native gameplay change uses a unique AArch64 instruction pair with contextual spacing, not a fixed file offset.",
       "Source-specific branding cleanup is optional and handled by the shared framework."
     ]
-  }
+  },
+  "dependencies": [
+    "unitypy"
+  ],
+  "evidence": [
+    "physical",
+    "structural"
+  ],
+  "evidence_note": "The maintainer recorded a physical presentation check on the development build and recognition of the archived patched state.",
+  "known_limitations": []
 }

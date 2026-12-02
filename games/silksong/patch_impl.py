@@ -15,6 +15,9 @@ from pathlib import Path
 import struct
 from typing import Any
 
+from android4x3.binary import arm64_code_ranges
+from android4x3.errors import PatchError
+
 
 LIBRARY_ENTRY = "lib/arm64-v8a/libil2cpp.so"
 DATA_ENTRY = "assets/bin/Data/data.unity3d"
@@ -67,23 +70,13 @@ def _is_ldr_s_unsigned(word: int, base_register: int, target_register: int) -> b
     return word & 0xFFC003FF == expected
 
 
-def _all_offsets(data: bytes, needle: bytes) -> list[int]:
-    offsets: list[int] = []
-    cursor = 0
-    while True:
-        cursor = data.find(needle, cursor)
-        if cursor < 0:
-            return offsets
-        offsets.append(cursor)
-        cursor += 1
-
-
-def _native_candidates(data: bytes | bytearray) -> list[dict[str, Any]]:
+def _native_candidates(raw: bytes | bytearray, start: int, end: int) -> list[dict[str, Any]]:
     candidates: list[dict[str, Any]] = []
-    raw = bytes(data)
-    for context_offset in _all_offsets(raw, _NATIVE_CONTEXT):
+    cursor = start
+    while (context_offset := raw.find(_NATIVE_CONTEXT, cursor, end)) >= 0:
+        cursor = context_offset + 1
         base = context_offset - _CONTEXT_FROM_PATCH_BASE
-        if base < 0 or base + 60 > len(raw) or base % 4:
+        if base < start or base + 60 > end or base % 4:
             continue
         if not _is_adrp(_u32(raw, base + 4), 9):
             continue
@@ -111,21 +104,28 @@ def _native_candidates(data: bytes | bytearray) -> list[dict[str, Any]]:
                     "state": "patched" if patched else "original",
                 }
             )
+            if len(candidates) == 2:
+                break
     return candidates
 
 
-def _probe_native(path: Path) -> dict[str, Any]:
-    data = path.read_bytes()
-    if data[:4] != b"\x7fELF" or data[4:6] != b"\x02\x01":
-        return {"state": "unsupported", "reason": "not a 64-bit little-endian ELF"}
-    if len(data) < 20 or struct.unpack_from("<H", data, 18)[0] != 183:
-        return {"state": "unsupported", "reason": "not an AArch64 ELF"}
-    candidates = _native_candidates(data)
+def _camera_target(data: bytes | bytearray) -> dict[str, Any]:
+    try:
+        ranges = arm64_code_ranges(data)
+    except PatchError as exc:
+        return {"state": "unsupported", "reason": str(exc)}
+    candidates = []
+    for segment in ranges:
+        candidates.extend(_native_candidates(data, segment.start, segment.end))
+        if len(candidates) > 1:
+            return {"state": "ambiguous", "reason": "multiple executable camera targets"}
     if len(candidates) == 1:
         return candidates[0]
-    if len(candidates) > 1:
-        return {"state": "ambiguous", "matches": len(candidates)}
     return {"state": "unsupported", "reason": "camera instruction context not found"}
+
+
+def _probe_native(path: Path) -> dict[str, Any]:
+    return _camera_target(path.read_bytes())
 
 
 def _load_bundle(path: Path):

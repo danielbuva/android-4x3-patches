@@ -1,5 +1,7 @@
 # Baba Is You
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-baba-is-you)
+
 > **Experimental:** this patch does not fully solve the presentation problem.
 > On the tested 1280 x 960 device, the game remains shifted and part of the
 > right edge is cropped. Do not expect a complete or production-quality 4:3

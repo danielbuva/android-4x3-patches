@@ -1,0 +1,6 @@
+/* Field Survey viewport v1 */
+:root {
+  --camera-top: 60px;
+  --camera-height: 360px;
+  --hud-y: 398px;
+}

@@ -1,5 +1,7 @@
 # Rogue Legacy
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-rogue-legacy)
+
 > [!NOTE]
 > Verified. Its targets and rebuilt APK are checked automatically, and the
 > patch has been tested on a physical 4:3 device.

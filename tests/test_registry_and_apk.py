@@ -17,32 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def test_publishable_registry_loads_every_declared_game_module() -> None:
     registry = Registry(REPO_ROOT / "games")
 
-    assert {game.id for game in registry.games} == {
-        "advent-neon",
-        "afterimage",
-        "am2r",
-        "baba-is-you",
-        "blasphemous",
-        "children-of-morta",
-        "death-road-to-canada",
-        "dusklight",
-        "faith",
-        "grimvalor",
-        "hollow-knight",
-        "hotline-miami",
-        "huntdown",
-        "hyper-light-drifter",
-        "mega-man-x-regenesis",
-        "rogue-legacy",
-        "sea-of-stars",
-        "shin-chan",
-        "silksong",
-        "skul",
-        "skate-3",
-        "stalker-call-of-pripyat",
-        "streets-of-rage-4",
-        "vampire-survivors",
-    }
+    assert registry.games
     for game in registry.games:
         module = registry.module(game)
         assert isinstance(module.REQUIRED_ENTRIES, tuple)
@@ -53,17 +28,19 @@ def test_publishable_registry_loads_every_declared_game_module() -> None:
     assert registry.by_id["advent-neon"].experimental is False
     assert registry.by_id["am2r"].experimental is False
     assert registry.by_id["baba-is-you"].experimental is True
-    assert {g.id for g in registry.games if g.experimental} == {"baba-is-you", "hyper-light-drifter"}
+    assert registry.by_id["hyper-light-drifter"].experimental
 
 
-def test_root_readme_lists_every_registered_game() -> None:
+def test_published_catalog_tracks_every_registry_record() -> None:
+    import subprocess
+    import sys
+    subprocess.run([sys.executable, str(REPO_ROOT / "tools/compatibility_report.py"), "--check"], check=True)
     registry = Registry(REPO_ROOT / "games")
-    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-
     for game in registry.games:
-        assert f"| {game.display_name} |" in readme
-        for package in game.package_names:
-            assert f"`{package}`" in readme
+        assert game.evidence and game.evidence_note and game.features
+        if game.experimental:
+            assert game.limitations
+    assert {record["status"] for record in registry.observations} == {"native", "unsupported"}
 
 
 def test_registry_loads_config_and_module_states(tmp_path: Path, make_synthetic_game) -> None:

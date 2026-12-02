@@ -146,7 +146,7 @@ def test_custom_keystore_passwords_are_temporary_and_do_not_replace_defaults(
 def test_generated_identity_signs_and_verifies_synthetic_apk(
     tmp_path: Path, monkeypatch, make_apk, binary_manifest
 ) -> None:
-    if shutil.which("keytool") is None:
+    if signing.find_java_tool("keytool") is None:
         pytest.skip("keytool is not installed")
     try:
         signing.find_android_tool("zipalign")
@@ -211,6 +211,7 @@ def test_windows_signer_bypasses_batch_shell(tmp_path, monkeypatch):
     jar.parent.mkdir(parents=True)
     jar.write_bytes(b"fixture")
     calls = []
+    monkeypatch.delenv("JAVA_HOME", raising=False)
     monkeypatch.setattr(signing.shutil, "which", lambda name: "java.exe" if name == "java" else None)
     monkeypatch.setattr(signing.subprocess, "run", lambda command, **kwargs:
         calls.append((command, kwargs)) or SimpleNamespace(returncode=0, stdout="verified"))
@@ -218,3 +219,59 @@ def test_windows_signer_bypasses_batch_shell(tmp_path, monkeypatch):
     assert signing._run([str(tool), "verify", apk]) == "verified"
     assert calls[0][0] == ["java.exe", "-jar", str(jar), "verify", apk]
     assert not calls[0][1].get("shell", False)
+
+
+def test_incomplete_existing_identity_never_generates_new_passwords(tmp_path, monkeypatch):
+    monkeypatch.setattr(signing, "_state_dir", lambda: tmp_path)
+    key = tmp_path / "signing.p12"
+    key.write_bytes(b"existing identity")
+    with pytest.raises(PatchError, match="restore your signing-state backup"):
+        signing.ensure_keystore()
+    assert key.read_bytes() == b"existing identity"
+    assert not (tmp_path / "signing-password.txt").exists()
+
+
+def test_concurrent_first_run_generates_one_identity(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+    calls = []
+    monkeypatch.setattr(signing, "_state_dir", lambda: tmp_path)
+    monkeypatch.setattr(signing.shutil, "which", lambda _name: "keytool")
+
+    def keytool(command, *, cwd):
+        calls.append(command)
+        time.sleep(0.05)
+        (cwd / "signing.p12").write_bytes(b"one key")
+
+    monkeypatch.setattr(signing, "_run", keytool)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        results = list(pool.map(lambda _: signing.ensure_keystore(), range(3)))
+    assert len(calls) == 1
+    assert results[0] == results[1] == results[2]
+
+
+def test_failed_keygen_can_be_retried_without_partial_keystore(tmp_path, monkeypatch):
+    monkeypatch.setattr(signing, "_state_dir", lambda: tmp_path)
+    monkeypatch.setattr(signing.shutil, "which", lambda _name: "keytool")
+
+    def failed(command, *, cwd):
+        (cwd / "signing.p12").write_bytes(b"partial")
+        raise PatchError("interrupted")
+
+    monkeypatch.setattr(signing, "_run", failed)
+    with pytest.raises(PatchError, match="interrupted"):
+        signing.ensure_keystore()
+    assert not (tmp_path / "signing.p12").exists()
+    assert not list(tmp_path.glob(".keygen-*"))
+
+
+def test_java_home_discovery_without_path(tmp_path, monkeypatch):
+    import os
+    home = tmp_path / "Java Development Kit"
+    keytool = home / "bin" / ("keytool.exe" if os.name == "nt" else "keytool")
+    keytool.parent.mkdir(parents=True)
+    keytool.touch()
+    keytool.chmod(0o700)
+    monkeypatch.setenv("JAVA_HOME", str(home))
+    monkeypatch.setattr(signing.shutil, "which", lambda _name: None)
+    assert signing.find_java_tool("keytool") == str(keytool.resolve())

@@ -1,209 +1,54 @@
 # Android 4:3 Patches
 
-Reproducible, target-verified patches that adapt 22 Android game ports to a 4:3 display without stretching, squashing, or simply cropping a widescreen frame. Where the game permits it, the patches preserve horizontal coverage and reveal additional vertical game area, then adjust UI placement for the taller view.
+Some Android games draw a widescreen frame even on a 4:3 handheld. Stretching that frame distorts the characters. Cropping it loses the edges. This local utility changes the game's own camera, viewport or layout settings in a user-supplied APK. Where the engine permits, the player sees more above and below while retaining the original horizontal view.
 
-> New here? Start with the [step-by-step APK patching guide](PATCHING_GUIDE.md).
-> Maintainers and contributors can also read the [verification record](VERIFICATION.md)
-> to distinguish structural, reproduction, and physical-device checks.
+![Field Survey on the same 4:3 Android display before and after patching. The station and two markers stay in place while the planet and a supply box come into view.](docs/media/demo-comparison.png)
 
-> [!IMPORTANT]
-> This repository contains no games or APKs. You must supply your own lawfully obtained APK. It is an unofficial community project and is not affiliated with, authorized by, or endorsed by any game developer, publisher, platform holder, or Android distributor.
+**Try it in under a minute.** Watch the [12-second demonstration](docs/media/demo-workflow.mp4) ([GIF](docs/media/demo-workflow.gif)) or open the included Field Survey APK in the desktop utility. This original, offline Android scene is freely redistributable. The two images above come from running the original and patched builds on the same Android emulator. [Demo source and reproduction](demo/README.md)
 
-## Supported patches
+## Run it
 
-| Game | Android package | 4:3 result | UI changes | Personally tested build | Compatibility |
-|---|---|---|---|---|---|
-| Advent Neon | `com.CryoGX.adventneonunofficialandroidportbyplayer1444` | centered 1280×960 cameras with added vertical view | Presentation UI expanded, touch overlay hidden, title/controls/warning foregrounds centered, GameMaker logo neutralized when recognized | 1.0.0 (1000000) | Target-detected; tested on device; UndertaleModTool required |
-| Afterimage | `com.aurogon.Afterimage` | full viewport with added vertical world coverage | Existing edge-anchored HUD retained; Android focus border disabled | 1.0.4 (50) | Guarded ARM64 camera instructions and semantic theme edit; tested on device |
-| AM2R | `com.lojical.AM2R` | restores the native 320×240 output instead of 426×240 widescreen | Native 4:3 game path plus proportional startup-image crop | 1.5.2 (1005012) | Exact per-ABI native detection; tested on device |
-| Blasphemous | `com.thegamekitchen.blasphemousmobile` | Expanded 640×480 compositor and camera | Canvas and achievement popup placement | 1.9.0 (38) | Target-detected |
-| Children of Morta | `com.playdigious.childrenofmorta` | 4:3 gameplay camera and proportional Android splash crop | Menu, HUD, loading, and in-engine splash references | 1.1.4 (41) | Exact arm64 and semantic Unity target detection; tested on device |
-| Death Road to Canada | `com.noodlecake.drtc` | 480×360 logical view for intro, menus, and gameplay | Camera, menu, and touch mapping share the taller frame | 1.8.2 (57) | Exact per-ABI native and semantic DEX detection; analog/D-pad/idle comparison found no safe controller defect target |
-| Dusklight | `dev.twilitrealm.dusk` | proportional Aurora viewport fit | GameCube menu scale; recognized source-marked disc path cleaned | 1.4.1 (10401000) | Semantic nested-config detection; unrelated runtime and archive contents are non-gating; tested on device |
-| FAITH: The Unholy Trinity | `com.airdorf.faiththeunholytrinityunofficialandroidportbyplayer1444` | 1440×1080 view; side artwork removed | Persistent touch-overlay visibility option | 1.0.0 (1000000) | Target-detected; UndertaleModTool required |
-| Grimvalor | `com.direlight.grimvalor` | built-in 4:3 UI path with live-aspect gameplay/cinematics | Interstitial ads and game analytics disabled | 1.2.13 (76) | Exact arm64-build detection; tested on device |
-| Hollow Knight | `com.TeamCherry.HollowKnight` | Expanded vertical camera view on separate IL2CPP and Mono port implementations | HUD/top edge, touch anchors, Mono disclaimer, centered inventory, and full-frame backdrop | IL2CPP port revision 11833; Mono port 1.3.0.0 | Runtime-selected, target-detected |
-| Hollow Knight: Silksong | `com.game.silksong` | Camera minimum lowered to 4:3 | Adaptive menu/loading placement | 1.2.0 (8) | Target-detected |
-| Hotline Miami | `com.devolverdigital.hotlinemiami` | True 4:3 rooms and cameras | Mobile UI and full-height lighting surfaces | 1.0.180 (1000180) | Target-detected; UndertaleModTool required |
-| Huntdown | `com.coffeestain.huntdown` | native 320×240 view on a 640×480 surface | Proportional intro-video crop; optional source cleanup | 0.1 (200040) | Guarded arm64 rendering targets; tested on device |
-| Hyper Light Drifter | `com.abylight.HyperLightDrifter` | **Experimental:** 480×360 gameplay with added vertical view | Centered menus/dialogs, proportional title extensions, saved controller options, shorter startup waits | 1.1.99 (1001099), ARM64 | Exact native/data fingerprints; camera tested on device; some scenes incomplete ([limitations](games/hyper-light-drifter/README.md)); requires `--allow-experimental` |
-| Mega Man X Regenesis | `com.example.megamanxregenesis` | 384×288 Vert+ view preserving horizontal coverage and original camera tracking | Proportional HUD, pause panel, title choices, and settings labels | 1.00.82 (manifest 1.0.0 / 1) | Semantic Godot targets; GDRE Tools 2.6.4+ required; tested on device |
-| Rogue Legacy | `com.roguelegacy.port` | expanded 1320×990 gameplay and touch space | Centered/animated options, full-height map/stable right-aligned proportional gate/pause dimmer, bottom-docked projectile marker and top-anchored death spotlights, and unobstructed map/legacy pages | 1.4.1-r2 (1) | Semantic managed-code target detection; tested on device |
-| Sea of Stars | `com.playdigious.seaofstars` | 640×480 renderer with added vertical world view | Edge-to-edge 4:3 UI | 3.0.60158 (60158) | Target-detected |
-| Shin Chan: Shiro & Coal Town | `com.crunchyroll.gv.shinchanshiroandcoal.game` | 4:3 gameplay, title, and menu | Opening movie uses proportional center crop | 1.0.2 (11) | Target-detected |
-| Skate 3 Mobile | `chat.buku.skate3` | native 4:3 with added vertical world view and matching visibility planes | Grouped perimeter HUD, enlarged startup dialogs, raised name entry, full-screen backdrops, EA-only crop, optional 4:3 artwork; Touch button removed | 2.1.0 (20100) | Guarded ARM64 instructions and semantic DEX detection; tested on device at 1280×960 |
-| Skul: The Hero Slayer | `com.playdigious.skul` | 640×480 gameplay | 1920×1440 UI/HUD reference | 1.0.13 (66) | Target-detected |
-| STALKER: Call of Pripyat Mobile | `com.Death13.S.T.A.L.K.E.R.CallofPripyat` | 4:3 render tiers and Vert+ cameras preserving the original 2:1 horizontal view | Main, pause, author UI, resolution labels, and substantially enlarged settings text | 0.3 (1) | Exact per-ABI native and semantic Unity target detection; embedded Russian UI has no safe English switch |
-| Streets of Rage 4 | `com.playdigious.sor4` | Vert+ gameplay with the original horizontal view | 1920×1440 roots/nested canvases, filler removal, centered backgrounds/stage map, bottom-aligned controls and prompts, proportional videos | 1.4.5 (91) | Exact managed + counted named-GUI detection; tested on device |
-| Vampire Survivors | `com.poncle.vampiresurvivors` | Removes the translucent aspect mask | Responsive UI uses real top/bottom edges | 1.15.115 (64958511) | Target-detected |
-| Baba Is You | `org.hempuli.baba` | **Experimental:** incomplete 4:3 attempt | Known right-edge shift/crop remains | 617.0 (617) | Requires `--allow-experimental` |
-
-“Personally tested build” records the APK revision used during development. It is not an exact-version requirement: compatibility is decided from the package and required patch targets.
-
-Every verified patch has been tested on a physical 4:3 device. Two patches are experimental and require `--allow-experimental`: Hyper Light Drifter, whose camera works but some scenes are incomplete, and Baba Is You, an incomplete attempt. The flag acknowledges their documented limitations; it does not weaken target validation or force an unsupported APK to patch.
-
-### Games already supporting 4:3
-
-The tested Android versions of **Brotato**, **Dead Cells**, **DREDGE**, and **Thronefall** already render correctly at 4:3 and do not need patches from this project.
-
-### Deferred games
-
-**Cuphead** (`com.gabedeveloper.cuphead`, 1.0.2 / build 4) has an opt-in ARM64 experiment with saved 16:9, expanded 4:3 and cropped 4:3 Video options. Both 4:3 modes share full-screen UI and an expanded map; updated artwork is still needed for a complete presentation. See the [measurements, reproducible probe, and limitations](games/cuphead/README.md). No complete Cuphead patch is registered or released.
-
-**GRID Legends** (`com.feralinteractive.gridlegends_android`, tested with 1.1.4RC7) is deferred and is not registered with the patcher. The available source bundle contains an injected Fiveplay startup wrapper that exits on the physical test device after four seconds, including before any 4:3 modification. Its source and research builds are retained outside this repository for a later compatibility investigation.
-
-## Prerequisites
-
-- Python 3.11 or newer
-- Java/JDK 17 or newer (`keytool`)
-- A current Android SDK Build Tools release (`zipalign` and `apksigner`; tested with 36.0.0)
-- Python packages from `requirements.txt`
-- For Advent Neon, FAITH, and Hotline Miami: UndertaleModTool CLI 0.9.1.2 or newer (Advent Neon tested with 0.9.2.0), available as `UndertaleModCli` on `PATH` or through `ANDROID_4X3_UMT`/`UMT_CLI`
-- For Mega Man X Regenesis: [GDRE Tools 2.6.4+](https://github.com/GDRETools/gdsdecomp/releases), using the native Mac or Windows download; set `GDRE_TOOLS` to the executable (see [platform commands](games/mega-man-x-regenesis/README.md#build))
-- For Streets of Rage 4: `ffmpeg` and `ffprobe` on `PATH`, with the `libx264` encoder
-
-The patcher looks for Android Build Tools on `PATH`, under `ANDROID_HOME`/`ANDROID_SDK_ROOT`, and in common SDK locations.
-
-## Setup
-
-### macOS or Linux
+On GitHub, select **Code → Download ZIP** to get the branch you are viewing. Extract it, open a terminal in the folder, and run the following with **Python 3.11+ and Tk**. The demo compatibility check uses only Python's standard library.
 
 ```sh
-git clone https://github.com/danielbuva/android-4x3-patches.git
-cd android-4x3-patches
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
+python gui.py demo/field-survey.apk
 ```
 
-Patch an APK:
+Use `python3` on Unix or `py -3` on Windows if that is how your Python is installed. Select your own APK with **Browse**. Signing a new APK needs Android SDK Build Tools and a JDK. The utility identifies the required tools for each game. [Desktop controls and file drops](docs/desktop.md) · [Per-game setup](docs/setup.md) · [Patching guide](PATCHING_GUIDE.md) · [Source distribution and verification](docs/releases.md)
+
+<img src="docs/media/desktop.png" width="579" alt="Native macOS patch utility with Field Survey selected, camera and HUD targets recognized, and a separate output destination">
+
+The window appeared in **242 ms** on the measured M2 Pro. Idle RSS was **104.8 MiB**, including the Python interpreter and Tk. [Method, empty-window baseline and build measurements](docs/benchmarks.md)
+
+### Useful commands
 
 ```sh
-./patch.sh "/path/to/Game.apk"
+python patch.py --check --json demo/field-survey.apk
+python patch.py --doctor --game demo-field-survey
+python patch.py --output output/field-survey-4x3.apk demo/field-survey.apk
+python patch.py --list-games --json
 ```
 
-### Windows PowerShell
+## Compatibility and evidence
 
-```powershell
-git clone https://github.com/danielbuva/android-4x3-patches.git
-Set-Location android-4x3-patches
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\patch.ps1 "C:\path\to\Game.apk"
-```
+A package name selects a candidate patch. Each adapter checks the relevant resource identity, instruction context or audited binary revision. Missing and ambiguous required targets stop the build. The pipeline aligns and signs a separate APK, checks its contents and re-runs the adapter on the finished file.
 
-### Windows Command Prompt
+**Start with the [compatibility registry](docs/compatibility.md)** for per-build evidence, limitations, experimental patches and games that already support 4:3. The registry separates device observations from structural checks and clean-to-signed reproduction. Historical gameplay observations apply to the reported build and scenes. The maintainer confirms the Hollow Knight rooms reported off-screen have been fixed. [Verification record](VERIFICATION.md) · [Hollow Knight field report](https://github.com/danielbuva/android-4x3-patches/issues/3)
 
-```bat
-git clone https://github.com/danielbuva/android-4x3-patches.git
-cd android-4x3-patches
-py -3 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-patch.bat "C:\path\to\Game.apk"
-```
+Recognized inputs can also receive intentional, silent changes to source branding, startup, advertising, analytics or controls. The applicable changes depend on the adapter and input. [Patch behavior by game](docs/patch-behavior.md)
 
-If PowerShell blocks `.ps1` scripts under your local execution policy, use
-`patch.bat` or `.\.venv\Scripts\python.exe patch.py` with the same arguments.
-Choose native builds of external tools for your host OS; Mac executables cannot
-run on Windows and vice versa.
+Commercial games require your own lawfully obtained standalone or merged APK. The workflow operates locally. The output uses your local signing identity. Android generally rejects it as an update to a publisher-signed installation. Back up saves before considering replacement of an installed copy. An uninstall can erase private app data.
 
-The [Mac and Windows CI workflow](.github/workflows/platforms.yml) runs the shared
-synthetic suite, real Android APK signing, and a full synthetic Regenesis
-compile/patch/rebuild/sign round trip on both operating systems. It also checks
-all three launchers. These tests use no game files; they do not replace physical
-Android gameplay checks or prove compatibility with every future developer APK.
+## Engineering
 
-The default output is `output/<Game>-4x3.apk`. Input files are never overwritten.
-
-## Useful commands
-
-```sh
-./patch.sh --list-games
-./patch.sh --check "/path/to/Game.apk"
-./patch.sh --dry-run --json "/path/to/Game.apk"
-./patch.sh --output "/path/with spaces/Game-4x3.apk" "/path/to/Game.apk"
-./patch.sh "/path/to/Advent-Neon.apk"
-./patch.sh "/path/to/AM2R-v1-5-2.apk"
-./patch.sh --allow-experimental "/path/to/Baba-Is-You.apk"
-./patch.sh "/path/to/Children-of-Morta.apk"
-./patch.sh "/path/to/death-road-to-canada.apk"
-./patch.sh "/path/to/Dusklight.apk"
-./patch.sh "/path/to/Grimvalor-v1.2.13.apk"
-./patch.sh "/path/to/Huntdown-v0.1-b200040.apk"
-./patch.sh --allow-experimental "/path/to/Hyper-Light-Drifter.apk"
-./patch.sh "/path/to/Rogue-Legacy.apk"
-./patch.sh "/path/to/Skate3-mobile.apk"
-./patch.sh "/path/to/STALKER-Call-of-Pripyat.apk"
-./patch.sh "/path/to/Streets-of-Rage-4.apk"
-```
-
-Use `--unsigned` to produce an aligned but unsigned APK, `--keystore` with `ANDROID4X3_KEYSTORE_PASSWORD` for your own key, and `--keep-work` when debugging a compatibility failure. Custom keys can also set `ANDROID4X3_KEY_ALIAS` and a distinct `ANDROID4X3_KEY_PASSWORD`; their passwords are held only in temporary permission-restricted files during signing.
-
-## Compatibility and safety
-
-The patcher deliberately does not require a whole-APK hash match. For each input it:
-
-1. Reads the Android package from the binary manifest.
-2. Checks that required engine files exist.
-3. Locates the relevant Unity objects, GameMaker resources, DEX methods, native instruction patterns, or serialized values.
-4. Requires every core target to be uniquely recognizable as original or already patched.
-5. Rebuilds once, aligns, signs, and reopens the result to verify the patched state.
-
-An unfamiliar revision fails without changing the source APK when required targets are absent or ambiguous. APKVision and other source-specific branding cleanup is opportunistic: recognized safe targets are removed, while absent or unrecognized variants are silently left alone and never block the 4:3 patch.
-
-For games with thousands of Addressables files, tested bundle names are used as fast-path locators only after the expected semantic targets inside them also match. If those names are absent or incomplete, the patcher falls back to the broader configured scan and applies global ambiguity checks; the filename alone is never accepted as proof of compatibility.
-
-Universal and already-merged split APKs can work when they contain the required entries. Raw split APK sets must first be merged into one installable APK using tooling appropriate to the copy you own.
-
-Clean Play Store-derived, differently signed, universal, and standalone APKs are all eligible when their package and patch targets are recognizable. The patcher does not remove cloud saves, Play Games, billing, purchases, or unrelated online functionality.
-
-## Signing and installation
-
-Modified APKs cannot retain the developer’s original signature. On first use the patcher generates a private PKCS12 key in your operating system’s user-data directory and reuses it for later builds. The key and password are never stored in this repository.
-
-Android will reject an update when the installed app was signed by a different key. Back up saves first; installing the patched copy may require uninstalling the existing app, which can erase private app data. Cloud-save compatibility depends on the game and account environment.
-
-Install after reviewing that implication:
-
-```sh
-adb install "/path/to/Game-4x3.apk"
-```
+- [Case study and architecture](docs/case-study.md) explains the ARM64 guards, engine-specific changes, and what output verification can establish.
+- [Benchmarks](docs/benchmarks.md) measure GUI startup, memory, signing and temporary disk use on small and large synthetic inputs.
+- [Input and signing safeguards](docs/security.md) and the [dependency and secret audit](docs/audit.md) describe the trust boundary and its limits.
+- [Contributing](CONTRIBUTING.md) walks through the example adapter, failure tests and physical acceptance.
+- [Portfolio notes](docs/portfolio.md) collect a short walkthrough, reusable descriptions and interview questions.
 
 ### Optional adopted SD storage
 
-Add `--install-adopted` to build, sign, and install in one command:
+The CLI can install the signed APK to an already adopted SD card with `--install-adopted`. This opt-in operation requires ADB and a device whose primary shared storage already uses that card. [Device and save-data instructions](PATCHING_GUIDE.md#installation)
 
-```sh
-./patch.sh --install-adopted "/path/to/Skate3-mobile.apk"
-```
-
-This option works with every registered patch. It requires `adb`, USB debugging,
-and an already adopted SD card selected as Android's primary shared storage.
-If necessary, use **Migrate data** in Android Storage settings first. A portable
-SD card is not adopted storage. Add `--device SERIAL` to select a device when
-more than one is connected. Windows launchers accept the same flags.
-
-The installer streams the signed APK directly to that volume, then verifies
-that the APK, private app data, and primary shared storage are on it. Games using
-Android's standard app storage paths consequently keep their extracted files,
-saves, and caches there. Android's own package records and system-managed files
-can still use internal storage. Game-specific custom paths are not rewritten.
-
-The flag affects installation only: it embeds no device UUID or storage path in
-the APK. Without it, patching behaves as before. It never formats a card,
-migrates device-wide storage, uninstalls an app, or clears saves. A signing
-conflict stops installation and retains the finished APK; resolve it using the
-save-backup guidance above. `--check`, `--dry-run`, and `--unsigned` cannot be
-combined with installation.
-
-## Troubleshooting
-
-- **Unsupported or ambiguous target:** the APK revision changed a required structure. Run `--check --json` and include that report in a compatibility contribution; do not weaken target cardinality checks.
-- **`zipalign` or `apksigner` missing:** install Android SDK Build Tools and set `ANDROID_SDK_ROOT` or add the tools to `PATH`.
-- **CRC verification failed:** the supplied APK is corrupt or incomplete. Obtain a clean copy; do not force the patch.
-- **UndertaleModTool missing:** set `ANDROID_4X3_UMT` to the CLI executable for Advent Neon, FAITH, or Hotline Miami.
-- **FFmpeg missing or `libx264` unavailable:** install an FFmpeg build with `ffprobe` and the `libx264` encoder before patching Streets of Rage 4.
-- **Signature conflict:** read the signing section before uninstalling anything.
-- **Baba output is cropped:** this is the documented experimental limitation, not a signing or installation fault.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for adding support for another revision. Patch code is MIT licensed; games, trademarks, and third-party tools remain the property of their respective owners.
+Patch code and the original demo are provided under the [MIT license](LICENSE). This independent project has no affiliation with game publishers. [Third-party notices](THIRD_PARTY_NOTICES.md)

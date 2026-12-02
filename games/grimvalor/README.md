@@ -1,5 +1,7 @@
 # Grimvalor
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-grimvalor)
+
 - Package: `com.direlight.grimvalor`
 - Engine: Unity IL2CPP
 - Tested build: `1.2.13` (version code `76`), ARM64

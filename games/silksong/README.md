@@ -1,5 +1,7 @@
 # Hollow Knight: Silksong
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-silksong)
+
 - Package: `com.game.silksong`
 - Engine: Unity IL2CPP (AArch64)
 - Tested build: `1.2.0` (version code `8`)

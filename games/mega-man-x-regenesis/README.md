@@ -1,5 +1,7 @@
 # Mega Man X Regenesis
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-mega-man-x-regenesis)
+
 Verified patch for developer build **1.00.82** (Android manifest version
 `1.0.0`, version code `1`, package `com.example.megamanxregenesis`). Supply your
 own APK. No extracted game source, artwork, APK, or signing material is included.

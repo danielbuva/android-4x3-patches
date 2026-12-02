@@ -1,5 +1,7 @@
 # STALKER: Call of Pripyat Mobile
 
+[Recorded builds, evidence and limitations](../../docs/compatibility.md#game-stalker-call-of-pripyat)
+
 > [!NOTE]
 > Verified. Its native and Unity targets are verified structurally, and the
 > patch has been tested on a physical 4:3 device.
