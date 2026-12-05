@@ -20,6 +20,7 @@
     "4:3 transition bounds for wipes and fades",
     "bottom-edge gameplay HUD, profile prompts and cinematic skip prompt",
     "4:3 pause slide and upper-edge room nameplates",
+    "tile loading based on the taller display bounds",
     "intro letter reveal and boat layer repositioning"
   ],
   "evidence": [

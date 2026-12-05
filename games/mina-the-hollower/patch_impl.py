@@ -20,7 +20,7 @@ GAME_SIZE = 17_315_296
 BRIDGE_SIZE = 1_192_144
 GAME_DIGESTS = (
     "24befe033a5cb47134a02a61bf0acd90bd913bfc61f166f6c005c202f31b089e",
-    "f294b1ee63c3756a1728bbe3b7aa2a4b400ae10dd76c14508d12b0994869ac71",
+    "18400d1b243a58564c9111f320f997adef85e2fe8f985303a9fde32292042ad8",
 )
 BRIDGE_DIGESTS = (
     "b2f32ab910d328484fccc18e6f31c9595b5cce266f25ebf85cf3261e0c8b99ec",
@@ -221,6 +221,16 @@ GAME_EDITS = (
     (0xadda8c, 0xfd40f501, 0xfd436101),
     (0x0046c0, 0x00000000, 0x43800000),
     (0x0046c4, 0x00000000, 0x43400000),
+    # Give tile-layer updates the 4:3 vertical extent without changing the camera state used by gameplay.
+    (0xb74374, 0xfd4002c3, 0x17d240b3),
+    (0x004640, 0x00000000, 0xfd4002c3),
+    (0x004644, 0x00000000, 0x52955568),
+    (0x004648, 0x00000000, 0x72a7f548),
+    (0x00464c, 0x00000000, 0x1e27011e),
+    (0x004650, 0x00000000, 0x5e0c047f),
+    (0x004654, 0x00000000, 0x1e3e0bff),
+    (0x004658, 0x00000000, 0x6e0c07e3),
+    (0x00465c, 0x00000000, 0x142dbf47),
     # Set up the canvas and recompute integer scaling and render-target height.
     (0x9b5c58, 0x52801208, 0x52801808),
     (0x9a1a08, 0x5291c72a, 0x5295556a),
