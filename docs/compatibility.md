@@ -320,7 +320,7 @@ Device-tested. A signed developer build was installed and inspected at 1280×960
 
 ### Mina the Hollower (unofficial Android port)
 
-Experimental · Device-tested. A 1280×960 handheld ran the expanded opening scenes and the repositioned boat. The original APK rebuilt and signed on macOS. The revised room nameplate, Modifiers and Manual layouts still need visual verification. Full-game layout, touch and all transition variants require wider device verification.
+Experimental · Device-tested. A 1280×960 handheld ran the expanded opening scenes and the repositioned boat. The original APK rebuilt and signed on macOS. The synchronized pause animation and the revised room nameplate, Modifiers and Manual layouts still need visual verification. Full-game layout, touch and all transition variants require wider device verification.
 
 - Package identifiers: `com.teampacheworks.minathehollower`
 - Engine: Gothic ARM64 through Machismo
@@ -329,7 +329,7 @@ Experimental · Device-tested. A 1280×960 handheld ran the expanded opening sce
 - 256×192 render canvas presented proportionally at 1280×960
 - 4:3 transition bounds for wipes and fades
 - Bottom-edge gameplay HUD, profile prompts and cinematic skip prompt
-- 4:3 pause slide with separate top, center, and bottom groups
+- Synchronized 4:3 pause and HUD slide with separate top, center, and bottom groups
 - Upper-edge room nameplates, two-sided dialogue anchors, and lower boss labels
 - Taller Modifiers list and Manual scrolling area with lower-edge controls
 - Bottom-anchored title actions and copyright

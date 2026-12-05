@@ -19,7 +19,7 @@
     "256×192 render canvas presented proportionally at 1280×960",
     "4:3 transition bounds for wipes and fades",
     "bottom-edge gameplay HUD, profile prompts and cinematic skip prompt",
-    "4:3 pause slide with separate top, center, and bottom groups",
+    "synchronized 4:3 pause and HUD slide with separate top, center, and bottom groups",
     "upper-edge room nameplates, two-sided dialogue anchors, and lower boss labels",
     "taller Modifiers list and Manual scrolling area with lower-edge controls",
     "bottom-anchored title actions and copyright",
@@ -32,7 +32,7 @@
     "reproduction",
     "structural"
   ],
-  "evidence_note": "A 1280×960 handheld ran the expanded opening scenes and the repositioned boat. The original APK rebuilt and signed on macOS. The revised room nameplate, Modifiers and Manual layouts still need visual verification. Full-game layout, touch and all transition variants require wider device verification.",
+  "evidence_note": "A 1280×960 handheld ran the expanded opening scenes and the repositioned boat. The original APK rebuilt and signed on macOS. The synchronized pause animation and the revised room nameplate, Modifiers and Manual layouts still need visual verification. Full-game layout, touch and all transition variants require wider device verification.",
   "known_limitations": [
     "Use the launcher’s Fit mode. Install fresh so the launcher extracts the patched game files. Back up saves if needed before removing an earlier install.",
     "Later scenes, translated dialogue, and touch-only input have limited or no device coverage."
