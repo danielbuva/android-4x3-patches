@@ -11,7 +11,7 @@ python patch.py --allow-experimental "Mina input.apk" -o "Mina-the-Hollower-v1.0
 
 Select **Fit** in the Android launcher. Use a fresh installation for this build. The port loads an extracted copy of its engine, which can persist across an in-place update. Removing the old installation can erase saves. [Signing and installation](../../docs/setup.md)
 
-The adapter keeps the engine’s 256-pixel width and extends the render target from 144 to 192 lines. The presentation bridge fits that framebuffer proportionally into the Android surface. At 1280×960, each logical pixel occupies a 5×5 block. The tile renderer receives the expanded vertical extent and keeps its existing margin for loading nearby tiles. Room triggers retain their original camera bounds.
+The adapter keeps the engine’s 256-pixel width and extends the render target from 144 to 192 lines. The presentation bridge fits that framebuffer proportionally into the Android surface. At 1280×960, each logical pixel occupies a 5×5 block. The tile renderer and darkness grid cover the taller viewport with their existing margins. Room triggers retain their original camera bounds. The map header and checklist use the taller frame’s upper edge.
 
 The title actions and copyright move as a group. The gameplay HUD slides from the lower edge to the upper edge when pausing. The pause screen anchors location and currency information at the top, inventory in the center, and descriptions and action prompts at the bottom. Scripted and ordinary dialogue share an edge adjustment that retains each scene’s choice of upper or lower placement. The boss introduction label moves toward the lower health bar, and the intro boat moves independently of its background.
 

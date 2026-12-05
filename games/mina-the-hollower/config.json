@@ -22,7 +22,8 @@
     "4:3 pause slide with separate top, center, and bottom groups",
     "upper-edge room nameplates, two-sided dialogue anchors, and lower boss labels",
     "bottom-anchored title actions and copyright",
-    "tile loading based on the taller display bounds",
+    "tile loading and darkness coverage based on the taller display bounds",
+    "upper-edge map and checklist anchors",
     "intro letter reveal and boat layer repositioning"
   ],
   "evidence": [
