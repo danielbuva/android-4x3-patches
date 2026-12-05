@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Added an opt-in 4:3 patch for the unofficial ARM64 Android port of Mina the Hollower `1.0.0a` (version code `2`). It extends the viewport and adapts the title effects, HUD, pause screen, dialogue, and transitions. [Requirements and supported build](games/mina-the-hollower/README.md)
+- The adapter checks the embedded native binaries and verifies the rebuilt APK. The release includes the portable patcher. Supply your own APK.
+
 ## 1.1.0
 
 - Added a compact Tk interface and per-game dependency diagnostics.

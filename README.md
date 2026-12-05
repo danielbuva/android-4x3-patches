@@ -8,7 +8,7 @@ Some Android games draw a widescreen frame even on a 4:3 handheld. Stretching th
 
 ## Run it
 
-On GitHub, select **Code → Download ZIP** to get the branch you are viewing. Extract it, open a terminal in the folder, and run the following with **Python 3.11+ and Tk**. The demo compatibility check uses only Python's standard library.
+Download and extract the portable ZIP, open a terminal in the folder, and run the following with **Python 3.11+ and Tk**. The demo compatibility check uses only Python's standard library. [Download the latest release](https://github.com/danielbuva/android-4x3-patches/releases/latest)
 
 ```sh
 python gui.py demo/field-survey.apk
@@ -34,6 +34,8 @@ python patch.py --list-games --json
 A package name selects a candidate patch. Each adapter checks the relevant resource identity, instruction context or audited binary revision. Missing and ambiguous required targets stop the build. The pipeline aligns and signs a separate APK, checks its contents and re-runs the adapter on the finished file.
 
 **Start with the [compatibility registry](docs/compatibility.md)** for per-build evidence, limitations, experimental patches and games that already support 4:3. The registry separates device observations from structural checks and clean-to-signed reproduction. Historical gameplay observations apply to the reported build and scenes. The maintainer has confirmed a fix for the Hollow Knight rooms reported as off-screen. [Verification record](VERIFICATION.md) · [Hollow Knight field report](https://github.com/danielbuva/android-4x3-patches/issues/3)
+
+**Mina the Hollower** uses an opt-in patch for the unofficial ARM64 Android port `1.0.0a` (version code `2`). [Mina quick start](games/mina-the-hollower/README.md)
 
 Recognized inputs can also receive intentional, silent changes to source branding, startup, advertising, analytics or controls. The applicable changes depend on the adapter and input. [Patch behavior by game](docs/patch-behavior.md)
 
