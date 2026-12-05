@@ -491,6 +491,7 @@ Device-tested. The maintainer recorded a physical presentation check on the deve
 - **Thronefall** · Native 4:3. The maintainer recorded native 4:3 presentation in the tested Android build. Its version and package identity were not recorded.
 - **GRID Legends (1.1.4RC7)** · Unsupported. The tested source exited before unmodified gameplay. There is no registered display adapter.
 - **Cuphead (1.0.2 (4), arm64-v8a)** · Unsupported. An opt-in research probe measured greater vertical coverage. Finite artwork, overlays and full-game presentation remain incomplete. The CLI has no registered patch.
+- **Mina the Hollower (unofficial Android port) (1.0.0a (2), arm64-v8a)** · Unsupported. This build runs the ARM64 macOS Gothic engine through an Android rendering bridge. Its existing Fit and Fill modes letterbox or stretch the widescreen frame. The launcher’s 4:3 preset does not establish an expanded camera view. A content-preserving 1280×960 adaptation needs coordinated render-target, camera and room-bound changes, plus HUD and touch-layout verification. No display adapter is registered for this build. Audited source APK SHA-256 cd0bfdff8faf272d032e1b17e6ad1858a389435779cf3b33274a32970bad0746.
 
 [Verification method and historical evidence](../VERIFICATION.md)
 [Historical Hollow Knight report, fixed per maintainer](https://github.com/danielbuva/android-4x3-patches/issues/3)
