@@ -1,0 +1,358 @@
+"""Guarded display adapter for the Machismo/Gothic ARM64 Android port."""
+from __future__ import annotations
+
+import hashlib
+import struct
+import zlib
+from pathlib import Path
+
+from android4x3.apk import _core_repack, open_archive
+from android4x3.binary import arm64_code_ranges
+from android4x3.errors import PatchError
+
+DATA = "assets/data0"
+BRIDGE = "lib/arm64-v8a/libgothic_patches.so"
+GAME = "files/gamedata/Mina the Hollower.app/Contents/MacOS/MinaTheHollower"
+STARTUP = "classes11.dex"
+REQUIRED_ENTRIES = (DATA, BRIDGE, STARTUP)
+
+GAME_SIZE = 17_315_296
+BRIDGE_SIZE = 1_192_144
+GAME_DIGESTS = (
+    "24befe033a5cb47134a02a61bf0acd90bd913bfc61f166f6c005c202f31b089e",
+    "f294b1ee63c3756a1728bbe3b7aa2a4b400ae10dd76c14508d12b0994869ac71",
+)
+BRIDGE_DIGESTS = (
+    "b2f32ab910d328484fccc18e6f31c9595b5cce266f25ebf85cf3261e0c8b99ec",
+    "0cbc244d30fe4288aac7fbe16a71a9c3ead242acc02e9d7af89f0633d8eb1dc4",
+)
+
+STARTUP_SIZE = 148_676
+STARTUP_DIGESTS = (
+    "90688d856fd26bc034e9ddd7684b8a95bfb4a2f14a7375ca37e7a49857f27e51",
+    "cbb9d05988b374dedd3bfb6d0215e694b8e7465b838c93d9dec0923ebe68bd6a",
+)
+STARTUP_CALL = 0x1A226
+
+# File offsets in exact audited native binaries. Each entry is an original and
+# replacement little-endian AArch64 word, or a literal identified below.
+GAME_EDITS = (
+    # Retain the authored room framing and minimum zoom calculation.
+    (0x9ac6c0, 0x90002368, 0x52801208),
+    (0x9ac6c4, 0xbd4f1502, 0x1e270102),
+    # Maintain the legacy logical camera height after storing the 4:3 projection.
+    (0x9ac3d8, 0xbd013269, 0x17d9611a),
+    # A branch into unused executable __TEXT padding applies the 144/192 factor.
+    (0x004840, 0x00000000, 0x1e2d1000),
+    (0x004844, 0x00000000, 0x1e200920),
+    (0x004848, 0x00000000, 0xbd013260),
+    (0x00484c, 0x00000000, 0x14269ee4),
+    # Anchor the gameplay HUD to the 4:3 bottom edge.
+    (0xa48960, 0x52a86208, 0x52a86808),
+    (0xa489bc, 0x52a86208, 0x52a86808),
+    (0xa48aec, 0x52b86208, 0x52b86808),
+    (0x60b17c, 0x52b86208, 0x52b86808),
+    (0x60b608, 0x52b86208, 0x52b86808),
+    (0xa49fec, 0xd0001848, 0xf0ffadc8),
+    (0xa49ff0, 0xfd43b501, 0xfd442901),
+    # Unscaled equipment anchor, (-256.0, -192.0), in __TEXT padding.
+    (0x004850, 0x00000000, 0xc3800000),
+    (0x004854, 0x00000000, 0xc3400000),
+    # Move matching bottom-anchored dialogue down by the added half-height.
+    (0x220d28, 0x52b85208, 0x52b85808),
+    (0x220da8, 0x52b85208, 0x52b85808),
+    (0x221274, 0x52b85208, 0x52b85808),
+    (0x221930, 0x52b85208, 0x52b85808),
+    (0x222498, 0x52b85208, 0x52b85808),
+    (0x2239dc, 0x52b85208, 0x52b85808),
+    (0x223fd0, 0x52b85208, 0x52b85808),
+    (0x22447c, 0x52b85208, 0x52b85808),
+    (0x224a40, 0x52b85208, 0x52b85808),
+    (0x2339cc, 0x52b85208, 0x52b85808),
+    (0x2d0c94, 0x52b85208, 0x52b85808),
+    (0x2d6144, 0x52b85208, 0x52b85808),
+    (0x2e5bf4, 0x52b85208, 0x52b85808),
+    (0x2f8d90, 0x52b85208, 0x52b85808),
+    (0x2f9384, 0x52b85208, 0x52b85808),
+    (0x2fa304, 0x52b85208, 0x52b85808),
+    (0x2fa464, 0x52b85208, 0x52b85808),
+    (0x31478c, 0x52b85208, 0x52b85808),
+    (0x319678, 0x52b85208, 0x52b85808),
+    (0x3196bc, 0x52b85208, 0x52b85808),
+    (0x3c2ea4, 0x52b85208, 0x52b85808),
+    (0x3c6488, 0x52b85208, 0x52b85808),
+    (0x3c85ac, 0x52b85208, 0x52b85808),
+    (0x3c88ec, 0x52b85208, 0x52b85808),
+    (0x3cd420, 0x52b85208, 0x52b85808),
+    (0x3cd858, 0x52b85208, 0x52b85808),
+    (0x3d0460, 0x52b85208, 0x52b85808),
+    (0x3d9f24, 0x52b85208, 0x52b85808),
+    (0x42b868, 0x52b85208, 0x52b85808),
+    (0x42ccc0, 0x52b85208, 0x52b85808),
+    (0x49f6e8, 0x52b85208, 0x52b85808),
+    (0x605e30, 0x52b85208, 0x52b85808),
+    (0x6e1d8c, 0x52b85208, 0x52b85808),
+    (0x6e1f8c, 0x52b85208, 0x52b85808),
+    (0x6e39f4, 0x52b85208, 0x52b85808),
+    (0x6e3a94, 0x52b85208, 0x52b85808),
+    (0x6e3bd4, 0x52b85208, 0x52b85808),
+    (0x7340f8, 0x52b85208, 0x52b85808),
+    (0x75a328, 0x52b85208, 0x52b85808),
+    # Use the bottom dialogue layout for the default NPC dialogue.
+    (0x8299fc, 0x52a85208, 0x52b85808),
+    (0x829a04, 0x1e210801, 0x17df6b7f),
+    (0x004800, 0x00000000, 0x1e210801),
+    (0x004804, 0x00000000, 0x1e221002),
+    (0x004808, 0x00000000, 0x1e222821),
+    (0x00480c, 0x00000000, 0x1420947f),
+    # Render fading, sliding panels and tiled wipes across the full 192-line frame.
+    (0xa895bc, 0x52a85208, 0x52a85808),
+    (0xa8ba30, 0x52a86208, 0x52a86808),
+    # Place the profile menu’s Back prompt at the new bottom edge.
+    (0x789c5c, 0x0d009100, 0x17e1eaa9),
+    (0x004700, 0x00000000, 0xbd4e937e),
+    (0x004704, 0x00000000, 0x1e27101f),
+    (0x004708, 0x00000000, 0x1e3f0bde),
+    (0x00470c, 0x00000000, 0x5e0c041f),
+    (0x004710, 0x00000000, 0x1e3e3bff),
+    (0x004714, 0x00000000, 0xbd00011f),
+    (0x004718, 0x00000000, 0x141e1552),
+    # Apply the same offset to the Confirm prompt.
+    (0x78a1d8, 0xfd000100, 0x17e1e952),
+    (0x004720, 0x00000000, 0xbd4e937e),
+    (0x004724, 0x00000000, 0x1e27101f),
+    (0x004728, 0x00000000, 0x1e3f0bde),
+    (0x00472c, 0x00000000, 0x5e0c041f),
+    (0x004730, 0x00000000, 0x1e3e3bff),
+    (0x004734, 0x00000000, 0x6e0c07e0),
+    (0x004738, 0x00000000, 0xfd000100),
+    (0x00473c, 0x00000000, 0x141e16a8),
+    # Extend the opening letter reveal and scroll limits by 24 pixels per side.
+    (0x3b1d90, 0x3c848260, 0x17f14a6c),
+    (0x004740, 0x00000000, 0x3c848260),
+    (0x004744, 0x00000000, 0x35000074),
+    (0x004748, 0x00000000, 0x52a85408),
+    (0x00474c, 0x00000000, 0xb9005268),
+    (0x004750, 0x00000000, 0x140eb591),
+    # Move only the Player, Mina and Boat Back layers during reading.
+    (0x80cadc, 0xf9402388, 0x17dfdf21),
+    (0x004760, 0x00000000, 0x900070a8),
+    (0x004764, 0x00000000, 0xbd4e911e),
+    (0x004768, 0x00000000, 0x1e27101f),
+    (0x00476c, 0x00000000, 0x1e3f0bde),
+    (0x004770, 0x00000000, 0x1e3e3800),
+    (0x004774, 0x00000000, 0xf9402388),
+    (0x004778, 0x00000000, 0x142020da),
+    # Keep those three layers at the same offset through the next animation.
+    (0x80ce70, 0x92407f48, 0x17dfde44),
+    (0x004780, 0x00000000, 0x1e27101f),
+    (0x004784, 0x00000000, 0x1e230bff),
+    (0x004788, 0x00000000, 0x1e3f3821),
+    (0x00478c, 0x00000000, 0x1e3f3842),
+    (0x004790, 0x00000000, 0x92407f48),
+    (0x004794, 0x00000000, 0x142021b8),
+    # Shared in-game HUD baseline.
+    (0xa39d10, 0x1e20298b, 0x17d729fc),
+    (0x004500, 0x00000000, 0x1e20298b),
+    (0x004504, 0x00000000, 0x1e27101f),
+    (0x004508, 0x00000000, 0x1e2d0bff),
+    (0x00450c, 0x00000000, 0x1e3f398c),
+    (0x004510, 0x00000000, 0x1e3f396b),
+    (0x004514, 0x00000000, 0x1428d600),
+    # Apply the lower money anchor only to the player HUD caller.
+    (0x60c6a0, 0x52b86208, 0x17e7dfa0),
+    (0x004520, 0x00000000, 0x52b86208),
+    (0x004524, 0x00000000, 0xf94007a9),
+    (0x004528, 0x00000000, 0xd00051aa),
+    (0x00452c, 0x00000000, 0x9115e14a),
+    (0x004530, 0x00000000, 0xeb0a013f),
+    (0x004534, 0x00000000, 0x52b8680a),
+    (0x004538, 0x00000000, 0x1a880148),
+    (0x00453c, 0x00000000, 0x1418205a),
+    # Slide the game HUD from the lower to the upper safe edge when opening.
+    (0x96c04c, 0x1e2b0800, 0x17da613d),
+    (0x004540, 0x00000000, 0x52b86608),
+    (0x004544, 0x00000000, 0x1e27011e),
+    (0x004548, 0x00000000, 0x1e3e0800),
+    (0x00454c, 0x00000000, 0x14259ec1),
+    # Slide to the lower edge when closing.
+    (0x96c250, 0x0f066461, 0x17da60c4),
+    (0x004560, 0x00000000, 0x52b86608),
+    (0x004564, 0x00000000, 0x1e270101),
+    (0x004568, 0x00000000, 0x14259f3b),
+    # Use the same travel in the shared pause transform.
+    (0x96c8e8, 0x0f066461, 0x17da5f26),
+    (0x004580, 0x00000000, 0x52b86608),
+    (0x004584, 0x00000000, 0x1e270101),
+    (0x004588, 0x00000000, 0x1425a0d9),
+    # Keep the pause menu panels lined up with the animated game HUD.
+    (0x96c0b4, 0xbd00a000, 0x17da613b),
+    (0x0045a0, 0x00000000, 0xbd4e92be),
+    (0x0045a4, 0x00000000, 0x1e27101f),
+    (0x0045a8, 0x00000000, 0x1e3f0bde),
+    (0x0045ac, 0x00000000, 0x1e3e3800),
+    (0x0045b0, 0x00000000, 0xbd00a000),
+    (0x0045b4, 0x00000000, 0x14259ec1),
+    # Same panel position when closing.
+    (0x96c2c4, 0xbd00a000, 0x17da60bf),
+    (0x0045c0, 0x00000000, 0xbd4e92be),
+    (0x0045c4, 0x00000000, 0x1e27101f),
+    (0x0045c8, 0x00000000, 0x1e3f0bde),
+    (0x0045cc, 0x00000000, 0x1e3e3800),
+    (0x0045d0, 0x00000000, 0xbd00a000),
+    (0x0045d4, 0x00000000, 0x14259f3d),
+    # Same panel position in the shared pause transform.
+    (0x96c960, 0xbd00a000, 0x17da5f20),
+    (0x0045e0, 0x00000000, 0xbd4e929e),
+    (0x0045e4, 0x00000000, 0x1e27101f),
+    (0x0045e8, 0x00000000, 0x1e3f0bde),
+    (0x0045ec, 0x00000000, 0x1e3e3800),
+    (0x0045f0, 0x00000000, 0xbd00a000),
+    (0x0045f4, 0x00000000, 0x1425a0dc),
+    # Shift the whole room nameplate group towards the upper edge.
+    (0x56fe6c, 0x1e212861, 0x17ea51e5),
+    (0x004600, 0x00000000, 0x1e212861),
+    (0x004604, 0x00000000, 0x1e29101f),
+    (0x004608, 0x00000000, 0x1f1f0401),
+    (0x00460c, 0x00000000, 0x1415ae19),
+    # Shared cinematic skip prompt and default right-aligned variant.
+    (0xade1cc, 0x52b86208, 0x52b86808),
+    (0xadda88, 0xd00013a8, 0xf0ffa928),
+    (0xadda8c, 0xfd40f501, 0xfd436101),
+    (0x0046c0, 0x00000000, 0x43800000),
+    (0x0046c4, 0x00000000, 0x43400000),
+    # Set up the canvas and recompute integer scaling and render-target height.
+    (0x9b5c58, 0x52801208, 0x52801808),
+    (0x9a1a08, 0x5291c72a, 0x5295556a),
+    (0x9a1a0c, 0x72a71c6a, 0x72b5554a),
+    (0x9a1a14, 0xd365fd29, 0xd367fd29),
+    (0x9a1a58, 0x0b080d08, 0x0b080508),
+    (0x9a1a5c, 0x531c6d14, 0x531a6514),
+    (0x9a5f4c, 0x5291c72a, 0x5295556a),
+    (0x9a5f50, 0x72a71c6a, 0x72b5554a),
+    (0x9a5f58, 0xd365fd29, 0xd367fd29),
+    (0x9a5f90, 0x0b080d08, 0x0b080508),
+    (0x9a5f94, 0x531c6d08, 0x531a6508),
+)
+
+# Fit the 4:3 SDL frame inside the Android drawable while preserving its proportions.
+BRIDGE_EDITS = (
+    (0x008c4c, 0x2b140e80, 0x2b140680),
+    (0x008c50, 0x11003c15, 0x11000c15),
+    (0x008c58, 0x13047eb5, 0x13027eb5),
+    (0x008d28, 0x531c6e78, 0x531e7678),
+    (0x008d2c, 0x5291c720, 0x528aaac0),
+    (0x008d30, 0x72a71c60, 0x72aaaaa0),
+    (0x008d40, 0x9361fc00, 0x9360fc00),
+)
+
+
+def _state(data: bytes, digests: tuple[str, str], label: str) -> str:
+    digest = hashlib.sha256(data).hexdigest()
+    if digest == digests[0]:
+        return "original"
+    if digest == digests[1]:
+        return "patched"
+    raise PatchError(f"unexpected {label} SHA-256 for Mina 1.0.0a (2): {digest}")
+
+
+def _target_bytes(extracted: dict[str, Path]) -> tuple[bytes, bytes]:
+    bridge_path = extracted[BRIDGE]
+    if bridge_path.stat().st_size != BRIDGE_SIZE:
+        raise PatchError("unexpected size of the ARM64 Android renderer")
+    with open_archive(extracted[DATA]) as archive:
+        try:
+            info = archive.getinfo(GAME)
+        except KeyError as exc:
+            raise PatchError("missing embedded ARM64 Gothic engine") from exc
+        if info.file_size != GAME_SIZE:
+            raise PatchError("unexpected size of the embedded ARM64 Gothic engine")
+        game = archive.read(info)
+    bridge = bridge_path.read_bytes()
+    if game[:8] != b"\xcf\xfa\xed\xfe\x0c\x00\x00\x01":
+        raise PatchError("expected an ARM64 Mach-O engine")
+    return game, bridge
+
+
+def _pair_state(game: bytes, bridge: bytes) -> dict:
+    game_state = _state(game, GAME_DIGESTS, "Gothic engine")
+    bridge_state = _state(bridge, BRIDGE_DIGESTS, "Android renderer")
+    if game_state != bridge_state:
+        raise PatchError("engine and renderer disagree on patch state")
+    return {"state": game_state, "targets": [
+        {"name": "Embedded ARM64 Gothic engine", "state": game_state},
+        {"name": "Android ARM64 renderer", "state": bridge_state},
+    ]}
+
+
+def _startup_state(path: Path) -> tuple[str, bytes]:
+    if path.stat().st_size != STARTUP_SIZE:
+        raise PatchError("unexpected size of the startup activity code")
+    data = path.read_bytes()
+    return _state(data, STARTUP_DIGESTS, "startup activity code"), data
+
+
+def _startup_patch(data: bytes) -> bytes:
+    if data[STARTUP_CALL:STARTUP_CALL + 6] != bytes.fromhex("77016a032b00"):
+        raise PatchError("startup call guard failed")
+    result = bytearray(data)
+    result[STARTUP_CALL:STARTUP_CALL + 6] = bytes(6)
+    result[12:32] = hashlib.sha1(result[32:]).digest()  # Required by DEX.
+    struct.pack_into("<I", result, 8, zlib.adler32(result[12:]))
+    if _state(result, STARTUP_DIGESTS, "startup activity code") != "patched":
+        raise PatchError("unexpected startup code after rebuilding DEX integrity fields")
+    return bytes(result)
+
+
+def probe(extracted: dict[str, Path]) -> dict:
+    try:
+        report = _pair_state(*_target_bytes(extracted))
+        startup, _ = _startup_state(extracted[STARTUP])
+        if report["state"] == "patched" and startup != "patched":
+            raise PatchError("startup activity code does not match the patched build")
+        return report
+    except (OSError, PatchError) as exc:
+        return {"state": "unsupported", "detail": str(exc), "targets": []}
+
+
+def _apply_words(data: bytes, edits: tuple[tuple[int, int, int], ...]) -> bytes:
+    result = bytearray(data)
+    for offset, original, replacement in edits:
+        actual, = struct.unpack_from("<I", result, offset)
+        if actual != original:
+            raise PatchError(f"native instruction guard failed at {offset:#x}")
+        struct.pack_into("<I", result, offset, replacement)
+    return bytes(result)
+
+
+def apply(extracted: dict[str, Path], output_dir: Path) -> dict[str, Path]:
+    game, bridge = _target_bytes(extracted)
+    initial = _pair_state(game, bridge)["state"]
+    startup, code_bytes = _startup_state(extracted[STARTUP])
+    if initial == "patched":
+        if startup != "patched":
+            raise PatchError("startup activity code does not match the patched build")
+        return {}
+    code = arm64_code_ranges(bridge)
+    if any(not any(span.start <= offset < span.end - 3 for span in code)
+           for offset, _, _ in BRIDGE_EDITS):
+        raise PatchError("renderer patch site is outside executable code")
+
+    patched_game = _apply_words(game, GAME_EDITS)
+    patched_bridge = _apply_words(bridge, BRIDGE_EDITS)
+    if _pair_state(patched_game, patched_bridge)["state"] != "patched":
+        raise PatchError("native patch output did not match the audited build")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    engine_path = output_dir / "engine.bin"
+    engine_path.write_bytes(patched_game)
+    data_path = output_dir / "data0"
+    bridge_path = output_dir / "renderer.so"
+    _core_repack(extracted[DATA], data_path, {GAME: engine_path})
+    bridge_path.write_bytes(patched_bridge)
+    replacements = {DATA: data_path, BRIDGE: bridge_path}
+    if startup == "original":
+        startup_path = output_dir / STARTUP
+        startup_path.write_bytes(_startup_patch(code_bytes))
+        replacements[STARTUP] = startup_path
+    return replacements

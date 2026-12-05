@@ -54,17 +54,5 @@
     ],
     "status": "unsupported",
     "note": "An opt-in research probe measured greater vertical coverage. Finite artwork, overlays and full-game presentation remain incomplete. The CLI has no registered patch."
-  },
-  {
-    "id": "mina-the-hollower",
-    "display_name": "Mina the Hollower (unofficial Android port)",
-    "package_names": [
-      "com.teampacheworks.minathehollower"
-    ],
-    "status": "unsupported",
-    "tested_versions": [
-      "1.0.0a (2), arm64-v8a"
-    ],
-    "note": "This build runs the ARM64 macOS Gothic engine through an Android rendering bridge. Its existing Fit and Fill modes letterbox or stretch the widescreen frame. The launcher’s 4:3 preset does not establish an expanded camera view. A content-preserving 1280×960 adaptation needs coordinated render-target, camera and room-bound changes, plus HUD and touch-layout verification. No display adapter is registered for this build. Audited source APK SHA-256 cd0bfdff8faf272d032e1b17e6ad1858a389435779cf3b33274a32970bad0746."
   }
 ]

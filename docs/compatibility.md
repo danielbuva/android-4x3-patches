@@ -2,7 +2,7 @@
 
 Generated from the game definitions with `python tools/compatibility_report.py`. Use `python patch.py --list-games --json` for machine-readable adapter metadata.
 
-24 registered game adapters, including 2 experimental. 24 carry historical device observations with the scope stated below. The practice application and unregistered titles are counted separately.
+25 registered game adapters, including 3 experimental. 25 carry historical device observations with the scope stated below. The practice application and unregistered titles are counted separately.
 
 Package identity chooses an adapter. The target probe decides whether the supplied APK can be patched. Build numbers describe the recorded inputs. Scope and unresolved issues appear below.
 
@@ -23,6 +23,7 @@ Package identity chooses an adapter. The target probe decides whether the suppli
 | [Huntdown](#game-huntdown) | 0.1 (version code 200040, source build b200040, arm64-v8a) | Device-tested |
 | [Hyper Light Drifter](#game-hyper-light-drifter) | 1.1.99 (1001099), arm64-v8a | Experimental · Device-tested |
 | [Mega Man X Regenesis](#game-mega-man-x-regenesis) | 1.00.82 (Android manifest 1.0.0, code 1) | Device-tested |
+| [Mina the Hollower (unofficial Android port)](#game-mina-the-hollower) | 1.0.0a (2), arm64-v8a | Experimental · Device-tested |
 | [Rogue Legacy](#game-rogue-legacy) | 1.4.1-r2 (version code 1, arm64-v8a and armeabi-v7a) | Device-tested |
 | [Sea of Stars](#game-sea-of-stars) | 3.0.60158 (version code 60158, arm64-v8a) | Device-tested |
 | [Shin Chan: Shiro & Coal Town](#game-shin-chan) | 1.0.2 (version code 11, arm64-v8a) | Device-tested |
@@ -315,6 +316,26 @@ Device-tested. A signed developer build was installed and inspected at 1280×960
 
 [Module notes](../games/mega-man-x-regenesis/README.md)
 
+<a id="game-mina-the-hollower"></a>
+
+### Mina the Hollower (unofficial Android port)
+
+Experimental · Device-tested. A 1280×960 handheld ran the expanded opening scenes and the repositioned boat. The original APK rebuilt and signed on macOS. Full-game layout, touch and all transition variants require wider device verification.
+
+- Package identifiers: `com.teampacheworks.minathehollower`
+- Engine: Gothic ARM64 through Machismo
+- Recorded builds: 1.0.0a (2), arm64-v8a
+- Adapter dependencies: Python standard library
+- 256×192 render canvas presented proportionally at 1280×960
+- 4:3 transition bounds for wipes and fades
+- Bottom-edge gameplay HUD, profile prompts and cinematic skip prompt
+- 4:3 pause slide and upper-edge room nameplates
+- Intro letter reveal and boat layer repositioning
+- Limitation: Use the launcher’s Fit mode. Install fresh so the launcher extracts the patched game files. Back up saves if needed before removing an earlier install.
+- Limitation: Later scenes, translated dialogue, and touch-only input have limited or no device coverage.
+
+[Module notes](../games/mina-the-hollower/README.md)
+
 <a id="game-rogue-legacy"></a>
 
 ### Rogue Legacy
@@ -491,7 +512,6 @@ Device-tested. The maintainer recorded a physical presentation check on the deve
 - **Thronefall** · Native 4:3. The maintainer recorded native 4:3 presentation in the tested Android build. Its version and package identity were not recorded.
 - **GRID Legends (1.1.4RC7)** · Unsupported. The tested source exited before unmodified gameplay. There is no registered display adapter.
 - **Cuphead (1.0.2 (4), arm64-v8a)** · Unsupported. An opt-in research probe measured greater vertical coverage. Finite artwork, overlays and full-game presentation remain incomplete. The CLI has no registered patch.
-- **Mina the Hollower (unofficial Android port) (1.0.0a (2), arm64-v8a)** · Unsupported. This build runs the ARM64 macOS Gothic engine through an Android rendering bridge. Its existing Fit and Fill modes letterbox or stretch the widescreen frame. The launcher’s 4:3 preset does not establish an expanded camera view. A content-preserving 1280×960 adaptation needs coordinated render-target, camera and room-bound changes, plus HUD and touch-layout verification. No display adapter is registered for this build. Audited source APK SHA-256 cd0bfdff8faf272d032e1b17e6ad1858a389435779cf3b33274a32970bad0746.
 
 [Verification method and historical evidence](../VERIFICATION.md)
 [Historical Hollow Knight report, fixed per maintainer](https://github.com/danielbuva/android-4x3-patches/issues/3)

@@ -1,0 +1,35 @@
+{
+  "id": "mina-the-hollower",
+  "display_name": "Mina the Hollower (unofficial Android port)",
+  "package_names": [
+    "com.teampacheworks.minathehollower"
+  ],
+  "engine": "Gothic ARM64 through Machismo",
+  "status": "experimental",
+  "tested_versions": [
+    "1.0.0a (2), arm64-v8a"
+  ],
+  "required_entries": [
+    "assets/data0",
+    "lib/arm64-v8a/libgothic_patches.so",
+    "classes11.dex"
+  ],
+  "output_name": "Mina-the-Hollower-v1.0.0a-4x3.apk",
+  "features": [
+    "256×192 render canvas presented proportionally at 1280×960",
+    "4:3 transition bounds for wipes and fades",
+    "bottom-edge gameplay HUD, profile prompts and cinematic skip prompt",
+    "4:3 pause slide and upper-edge room nameplates",
+    "intro letter reveal and boat layer repositioning"
+  ],
+  "evidence": [
+    "physical",
+    "reproduction",
+    "structural"
+  ],
+  "evidence_note": "A 1280×960 handheld ran the expanded opening scenes and the repositioned boat. The original APK rebuilt and signed on macOS. Full-game layout, touch and all transition variants require wider device verification.",
+  "known_limitations": [
+    "Use the launcher’s Fit mode. Install fresh so the launcher extracts the patched game files. Back up saves if needed before removing an earlier install.",
+    "Later scenes, translated dialogue, and touch-only input have limited or no device coverage."
+  ]
+}
