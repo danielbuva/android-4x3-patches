@@ -20,7 +20,7 @@ GAME_SIZE = 17_315_296
 BRIDGE_SIZE = 1_192_144
 GAME_DIGESTS = (
     "24befe033a5cb47134a02a61bf0acd90bd913bfc61f166f6c005c202f31b089e",
-    "863315ad4971a9e7dce3f526003f058a100ebc4a326cb2a47f8298e89e94ab45",
+    "8d9c505c071db297533678c1c03c6871517befe2a265788584a9739cea7fd0c3",
 )
 BRIDGE_DIGESTS = (
     "b2f32ab910d328484fccc18e6f31c9595b5cce266f25ebf85cf3261e0c8b99ec",
@@ -195,14 +195,6 @@ GAME_EDITS = (
     (0x004138, 0x00000000, 0xbd00a000),
     (0x00413c, 0x00000000, 0x142b9bad),
     # Anchor footer elements on their original render parents to preserve their orientation.
-    (0xaf091c, 0xf9402261, 0x97d44e29),
-    (0xaf0a04, 0xf9402261, 0x97d44def),
-    (0x0041c0, 0x00000000, 0xf9402261),
-    (0x0041c4, 0x00000000, 0xbd489802),
-    (0x0041c8, 0x00000000, 0x1e301003),
-    (0x0041cc, 0x00000000, 0x1e232842),
-    (0x0041d0, 0x00000000, 0xbd089802),
-    (0x0041d4, 0x00000000, 0xd65f03c0),
     (0xaeb168, 0xf0001329, 0xb0ffa8c9),
     (0xaeb16c, 0xfd420520, 0xfd40f120),
     (0x0041e4, 0x00000000, 0xc08ccccd),
@@ -222,6 +214,32 @@ GAME_EDITS = (
     (0xae883c, 0xfd462d00, 0xfd410100),
     (0x004200, 0x00000000, 0xc0a66666),
     (0x004204, 0x00000000, 0xbfa66666),
+    # Apply the footer offset when the shared formatter positions either pause text line.
+    # The saved link register matches only the two pause-menu call sites.
+    (0x27ec94, 0x91010020, 0x17f6157b),
+    (0x27ecf4, 0x1e202900, 0x97f6156f),
+    (0x27edbc, 0x1e202900, 0x97f6153d),
+    (0x27ee7c, 0xfd000100, 0x97f61510),
+    (0x004280, 0x00000000, 0x90005728),
+    (0x004284, 0x00000000, 0x911d8108),
+    (0x004288, 0x00000000, 0xeb0803df),
+    (0x00428c, 0x00000000, 0x54000080),
+    (0x004290, 0x00000000, 0xb0005728),
+    (0x004294, 0x00000000, 0x913f9108),
+    (0x004298, 0x00000000, 0xeb0803df),
+    (0x00429c, 0x00000000, 0x1e301009),
+    (0x0042a0, 0x00000000, 0x2f00e400),
+    (0x0042a4, 0x00000000, 0x1e200d29),
+    (0x0042a8, 0x00000000, 0x91010020),
+    (0x0042ac, 0x00000000, 0x1409ea7b),
+    (0x0042b0, 0x00000000, 0x1e202900),
+    (0x0042b4, 0x00000000, 0x1e292800),
+    (0x0042b8, 0x00000000, 0xd65f03c0),
+    (0x0042bc, 0x00000000, 0x5e0c0401),
+    (0x0042c0, 0x00000000, 0x1e292821),
+    (0x0042c4, 0x00000000, 0x6e0c0420),
+    (0x0042c8, 0x00000000, 0xfd000100),
+    (0x0042cc, 0x00000000, 0xd65f03c0),
     # Lift the pause location bar and its adjacent currency icon and count.
     (0xaec1ec, 0x90001348, 0x90ffa8c8),
     (0xaec1f0, 0xfd466d00, 0xfd40c900),
