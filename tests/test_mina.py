@@ -37,10 +37,17 @@ def fixture(tmp_path, monkeypatch):
 
     monkeypatch.setattr(module, "GAME_EDITS", ((140, 0, 1),))
     monkeypatch.setattr(module, "BRIDGE_EDITS", ((140, 0, 2),))
+    old_fit = b"Fit 16:9\x00"
+    new_fit = b"Fit 4:3\x00\x00"
+    fit_offset = 220
+    bridge[fit_offset:fit_offset + len(old_fit)] = old_fit
+    monkeypatch.setattr(module, "BRIDGE_FIT_LABEL", (fit_offset, old_fit, new_fit))
+    new_bridge = bytearray(module._apply_words(bridge, module.BRIDGE_EDITS))
+    new_bridge[fit_offset:fit_offset + len(new_fit)] = new_fit
     monkeypatch.setattr(module, "STARTUP_CALL", 48)
     for key, before, after in (
         ("GAME", engine, module._apply_words(engine, module.GAME_EDITS)),
-        ("BRIDGE", bridge, module._apply_words(bridge, module.BRIDGE_EDITS)),
+        ("BRIDGE", bridge, new_bridge),
         ("STARTUP", startup, new_startup),
     ):
         monkeypatch.setattr(module, f"{key}_SIZE", len(before))

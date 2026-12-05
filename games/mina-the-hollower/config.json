@@ -19,7 +19,9 @@
     "256×192 render canvas presented proportionally at 1280×960",
     "4:3 transition bounds for wipes and fades",
     "bottom-edge gameplay HUD, profile prompts and cinematic skip prompt",
-    "4:3 pause slide and upper-edge room nameplates",
+    "4:3 pause slide with separate top, center, and bottom groups",
+    "upper-edge room nameplates, two-sided dialogue anchors, and lower boss labels",
+    "bottom-anchored title actions and copyright",
     "tile loading based on the taller display bounds",
     "intro letter reveal and boat layer repositioning"
   ],

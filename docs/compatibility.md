@@ -329,7 +329,9 @@ Experimental · Device-tested. A 1280×960 handheld ran the expanded opening sce
 - 256×192 render canvas presented proportionally at 1280×960
 - 4:3 transition bounds for wipes and fades
 - Bottom-edge gameplay HUD, profile prompts and cinematic skip prompt
-- 4:3 pause slide and upper-edge room nameplates
+- 4:3 pause slide with separate top, center, and bottom groups
+- Upper-edge room nameplates, two-sided dialogue anchors, and lower boss labels
+- Bottom-anchored title actions and copyright
 - Tile loading based on the taller display bounds
 - Intro letter reveal and boat layer repositioning
 - Limitation: Use the launcher’s Fit mode. Install fresh so the launcher extracts the patched game files. Back up saves if needed before removing an earlier install.
