@@ -20,7 +20,7 @@ GAME_SIZE = 17_315_296
 BRIDGE_SIZE = 1_192_144
 GAME_DIGESTS = (
     "24befe033a5cb47134a02a61bf0acd90bd913bfc61f166f6c005c202f31b089e",
-    "4d9c2e7b7278e4887d1933100a251e8e1b6a1dfaacdda393d48615664153d6cb",
+    "6091231b2b568a94e99d9cd8e0667a3717ad28fa858383238fd0a0612c3eba5c",
 )
 BRIDGE_DIGESTS = (
     "b2f32ab910d328484fccc18e6f31c9595b5cce266f25ebf85cf3261e0c8b99ec",
@@ -168,28 +168,28 @@ GAME_EDITS = (
     # Offset the existing mirrored left prompt border to follow the bottom group.
     (0xaeafec, 0xf809c01f, 0x17d46451),
     (0x004130, 0x00000000, 0xf809c01f),
-    (0x004134, 0x00000000, 0x1e311000),
+    (0x004134, 0x00000000, 0x1e301000),
     (0x004138, 0x00000000, 0xbd00a000),
     (0x00413c, 0x00000000, 0x142b9bad),
-    # Keep the footer near the bottom independently of the menu origin.
+    # Fit the full-height footer and its lower border inside the viewport.
     (0xaeb168, 0xf0001329, 0xb0ffa8c9),
     (0xaeb16c, 0xfd420520, 0xfd40f120),
-    (0x0041e4, 0x00000000, 0xc0accccd),
+    (0x0041e4, 0x00000000, 0xc08ccccd),
     (0xaf0754, 0x90001328, 0x90ffa8a8),
     (0xaf0758, 0xfd46ad00, 0xfd40f500),
     (0x0041e8, 0x00000000, 0xc14ccccd),
-    (0x0041ec, 0x00000000, 0xc0c66666),
+    (0x0041ec, 0x00000000, 0xc0a66666),
     (0xaf0ad0, 0x90001329, 0x90ffa8a9),
     (0xaf0ad4, 0xfd46b120, 0xfd40f920),
     (0x0041f0, 0x00000000, 0x41433333),
-    (0x0041f4, 0x00000000, 0xc0eccccd),
+    (0x0041f4, 0x00000000, 0xc0cccccd),
     (0xaf0e20, 0x90001329, 0x90ffa8a9),
     (0xaf0e24, 0xfd46b520, 0xfd40fd20),
     (0x0041f8, 0x00000000, 0xc1433333),
-    (0x0041fc, 0x00000000, 0xc0eccccd),
+    (0x0041fc, 0x00000000, 0xc0cccccd),
     (0xae8838, 0x90001368, 0x90ffa8e8),
     (0xae883c, 0xfd462d00, 0xfd410100),
-    (0x004200, 0x00000000, 0xc0c66666),
+    (0x004200, 0x00000000, 0xc0a66666),
     (0x004204, 0x00000000, 0xbfa66666),
     # Apply the footer offset when the shared formatter positions either pause text line.
     # The saved link register matches only the two pause-menu call sites.
@@ -204,7 +204,7 @@ GAME_EDITS = (
     (0x004290, 0x00000000, 0xb0005728),
     (0x004294, 0x00000000, 0x913f9108),
     (0x004298, 0x00000000, 0xeb0803df),
-    (0x00429c, 0x00000000, 0x1e311009),
+    (0x00429c, 0x00000000, 0x1e301009),
     (0x0042a0, 0x00000000, 0x2f00e400),
     (0x0042a4, 0x00000000, 0x1e200d29),
     (0x0042a8, 0x00000000, 0x91010020),
@@ -294,15 +294,9 @@ GAME_EDITS = (
     (0xb213ec, 0xfd46fd00, 0xfd420900),
     (0x004410, 0x00000000, 0xc10ccccd),
     (0x004414, 0x00000000, 0xc0000000),
-    (0xb20eb0, 0x0e21d408, 0x17d38d5c),
-    (0x004420, 0x00000000, 0x0e21d408),
-    (0x004424, 0x00000000, 0x5e0c051e),
-    (0x004428, 0x00000000, 0x52933348),
-    (0x00442c, 0x00000000, 0x72a80328),
-    (0x004430, 0x00000000, 0x1e27011f),
-    (0x004434, 0x00000000, 0x1e3f3bde),
-    (0x004438, 0x00000000, 0x6e0c07c8),
-    (0x00443c, 0x00000000, 0x142c729e),
+    # BurnMenu stores this selection origin for both particles and the animated frame.
+    (0xb1f828, 0x528cccc8, 0x52800008),
+    (0xb1f82c, 0x72b80cc8, 0x72b81808),
     # Extend shared lower-edge positioning for item prompts, shop dialogue, and menu prompts.
     (0x45b0a0, 0x52b85208, 0x52b85808),
     (0x45bd80, 0x52b85208, 0x52b85808),
