@@ -20,7 +20,7 @@ GAME_SIZE = 17_315_296
 BRIDGE_SIZE = 1_192_144
 GAME_DIGESTS = (
     "24befe033a5cb47134a02a61bf0acd90bd913bfc61f166f6c005c202f31b089e",
-    "6b7aa965d4feaeccb48e9b65ae45f75ef11249aeb1d9b6a42fd0d7db48488902",
+    "4d9c2e7b7278e4887d1933100a251e8e1b6a1dfaacdda393d48615664153d6cb",
 )
 BRIDGE_DIGESTS = (
     "b2f32ab910d328484fccc18e6f31c9595b5cce266f25ebf85cf3261e0c8b99ec",
@@ -160,37 +160,36 @@ GAME_EDITS = (
     (0x96c8f0, 0x1e280800, 0x1e280920),
     (0x96c8f4, 0x2f00e409, 0xd503201f),
     (0x96c900, 0x1e292800, 0xd503201f),
-    # Use travel * (1 - progress) for the menu, retaining its -22 pixel open offset.
-    (0x96c934, 0x0f066461, 0x1e2e1001),
-    (0x96c938, 0x1e210800, 0x1e283821),
-    (0x96c93c, 0x1e203921, 0x1e210921),
-    (0x96c940, 0x1e280821, 0x1e26d002),
-    (0x96c948, 0x1e212800, 0x1f028400),
+    # Finish at the authored menu origin while retaining the shared slide distance.
+    (0x96c930, 0xbd4e9280, 0x1e2e1001),
+    (0x96c934, 0x0f066461, 0x1e283821),
+    (0x96c938, 0x1e210800, 0x14000003),
+    (0x96c948, 0x1e212800, 0x1e210920),
     # Offset the existing mirrored left prompt border to follow the bottom group.
     (0xaeafec, 0xf809c01f, 0x17d46451),
     (0x004130, 0x00000000, 0xf809c01f),
-    (0x004134, 0x00000000, 0x1e301000),
+    (0x004134, 0x00000000, 0x1e311000),
     (0x004138, 0x00000000, 0xbd00a000),
     (0x00413c, 0x00000000, 0x142b9bad),
-    # Anchor footer elements on their original render parents to preserve their orientation.
+    # Keep the footer near the bottom independently of the menu origin.
     (0xaeb168, 0xf0001329, 0xb0ffa8c9),
     (0xaeb16c, 0xfd420520, 0xfd40f120),
-    (0x0041e4, 0x00000000, 0xc08ccccd),
+    (0x0041e4, 0x00000000, 0xc0accccd),
     (0xaf0754, 0x90001328, 0x90ffa8a8),
     (0xaf0758, 0xfd46ad00, 0xfd40f500),
     (0x0041e8, 0x00000000, 0xc14ccccd),
-    (0x0041ec, 0x00000000, 0xc0a66666),
+    (0x0041ec, 0x00000000, 0xc0c66666),
     (0xaf0ad0, 0x90001329, 0x90ffa8a9),
     (0xaf0ad4, 0xfd46b120, 0xfd40f920),
     (0x0041f0, 0x00000000, 0x41433333),
-    (0x0041f4, 0x00000000, 0xc0cccccd),
+    (0x0041f4, 0x00000000, 0xc0eccccd),
     (0xaf0e20, 0x90001329, 0x90ffa8a9),
     (0xaf0e24, 0xfd46b520, 0xfd40fd20),
     (0x0041f8, 0x00000000, 0xc1433333),
-    (0x0041fc, 0x00000000, 0xc0cccccd),
+    (0x0041fc, 0x00000000, 0xc0eccccd),
     (0xae8838, 0x90001368, 0x90ffa8e8),
     (0xae883c, 0xfd462d00, 0xfd410100),
-    (0x004200, 0x00000000, 0xc0a66666),
+    (0x004200, 0x00000000, 0xc0c66666),
     (0x004204, 0x00000000, 0xbfa66666),
     # Apply the footer offset when the shared formatter positions either pause text line.
     # The saved link register matches only the two pause-menu call sites.
@@ -205,7 +204,7 @@ GAME_EDITS = (
     (0x004290, 0x00000000, 0xb0005728),
     (0x004294, 0x00000000, 0x913f9108),
     (0x004298, 0x00000000, 0xeb0803df),
-    (0x00429c, 0x00000000, 0x1e301009),
+    (0x00429c, 0x00000000, 0x1e311009),
     (0x0042a0, 0x00000000, 0x2f00e400),
     (0x0042a4, 0x00000000, 0x1e200d29),
     (0x0042a8, 0x00000000, 0x91010020),
